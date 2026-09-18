@@ -1,0 +1,6 @@
+@FlotaVehicular.API_HostAddress = http://localhost:5251
+
+GET {{FlotaVehicular.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
