@@ -8,6 +8,18 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Scalar.AspNetCore" Version="2.17.10" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FlotaVehicular.Application\FlotaVehicular.Application.csproj" />
+    <ProjectReference Include="..\FlotaVehicular.Domain\FlotaVehicular.Domain.csproj" />
+    <ProjectReference Include="..\FlotaVehicular.Infrastructure\FlotaVehicular.Infrastructure.csproj" />
+    <ProjectReference Include="..\FlotaVehicular.Shared\FlotaVehicular.Shared.csproj" />
   </ItemGroup>
 
 </Project>
