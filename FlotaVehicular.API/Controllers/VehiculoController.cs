@@ -47,9 +47,13 @@ public class VehiculoController : Controller
         var response = await _service.GetByIdAsync(id);
 
         if (response == null)
+        { 
             return NotFound($"Vehiculo {id} not found!!!!");
-        else
-            _service.Update(vehiculo);
+        }
+
+        vehiculo.IdVehiculo = id;
+
+        _service.Update(vehiculo);
 
         return Ok();
     }
