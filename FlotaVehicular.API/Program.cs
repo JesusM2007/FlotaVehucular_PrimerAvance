@@ -15,8 +15,13 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 // Pattern Dependency Injection
+//vehiculo
 builder.Services.AddTransient<IVehiculoRepository, VehiculoRepository>();
 builder.Services.AddTransient<IVehiculoService, VehiculoService>();
+
+//proveedor
+builder.Services.AddTransient<IProveedorRepository, ProveedorRepository>();
+builder.Services.AddTransient<IProveedorService, ProveedorService>();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
