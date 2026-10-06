@@ -23,6 +23,10 @@ builder.Services.AddTransient<IVehiculoService, VehiculoService>();
 builder.Services.AddTransient<IProveedorRepository, ProveedorRepository>();
 builder.Services.AddTransient<IProveedorService, ProveedorService>();
 
+//repuesto
+builder.Services.AddTransient<IRepuestoRepository, RepuestoRepository>();
+builder.Services.AddTransient<IRepuestoService, RepuestoService>();
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
 );
