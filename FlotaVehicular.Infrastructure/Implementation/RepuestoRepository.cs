@@ -26,7 +26,7 @@ namespace FlotaVehicular.Infrastructure.Implementation
         }
 
         //GetAll
-        public async Task<IEnumerable<Repuesto?>> GetAllAsync()
+        public async Task<IEnumerable<Repuesto>> GetAllAsync()
         {
             return await _context.Repuesto.ToListAsync();
         }
