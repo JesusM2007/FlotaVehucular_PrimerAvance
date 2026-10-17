@@ -1,4 +1,4 @@
-﻿using FlotaVehicular.Application.Interfaces;
+﻿using FlotaVehicular.Infrastructure.Interfaces;
 using FlotaVehicular.Domain.Entities;
 using FlotaVehicular.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -6,7 +6,8 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace FlotaVehicular.Application.Implementation
+
+namespace FlotaVehicular.Infrastructure.Implementation
 {
     public class ProveedorRepository : IProveedorRepository
     {

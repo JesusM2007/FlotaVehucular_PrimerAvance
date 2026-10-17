@@ -4,6 +4,7 @@ using FlotaVehicular.Infrastructure.Data;
 using FlotaVehicular.Infrastructure.Implementation;
 using FlotaVehicular.Infrastructure.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using FlotaVehicular.Application.Mapper;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,6 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddControllers();
+MapsterConfig.RegisterMaps();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 

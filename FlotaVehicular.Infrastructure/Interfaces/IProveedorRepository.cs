@@ -1,9 +1,10 @@
-﻿using FlotaVehicular.Domain.Entities;
+﻿using FlotaVehicular.Infrastructure.Interfaces;
+using FlotaVehicular.Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace FlotaVehicular.Application.Interfaces
+namespace FlotaVehicular.Infrastructure.Interfaces;
 {
     public interface  IProveedorRepository
     {

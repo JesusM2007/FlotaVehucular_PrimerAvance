@@ -1,5 +1,6 @@
 ﻿using FlotaVehicular.Application.Interfaces;
 using FlotaVehicular.Domain.Entities;
+using FlotaVehicular.Infrastructure.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -8,9 +9,9 @@ namespace FlotaVehicular.Application.Implementation
 {
     public class TecnicoService : ITecnicoService
     {
-        private readonly ITecnicoService _repository;
+        private readonly ITecnicoRepository _repository;
 
-        public TecnicoService(ITecnicoService repository)
+        public TecnicoService(ITecnicoRepository repository)
         {
             _repository = repository;
         }

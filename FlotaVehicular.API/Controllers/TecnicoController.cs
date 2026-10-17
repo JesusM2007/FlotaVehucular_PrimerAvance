@@ -1,5 +1,5 @@
 ﻿using FlotaVehicular.Domain.Entities;
-using FlotaVehicular.Infrastructure.Interfaces;
+using FlotaVehicular.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FlotaVehicular.API.Controllers
@@ -10,9 +10,9 @@ namespace FlotaVehicular.API.Controllers
     [ApiController]
     public class TecnicoController : Controller
     {
-        private readonly ITecnicoRepository _service;
+        private readonly ITecnicoService _service;
 
-        public TecnicoController(ITecnicoRepository service)
+        public TecnicoController(ITecnicoService service)
         {
             _service = service;
         }
