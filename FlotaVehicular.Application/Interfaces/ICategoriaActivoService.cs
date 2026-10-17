@@ -18,4 +18,3 @@ namespace FlotaVehicular.Application.Interfaces
         Task<bool> DeleteAsync(int id);
     }
 }
-}

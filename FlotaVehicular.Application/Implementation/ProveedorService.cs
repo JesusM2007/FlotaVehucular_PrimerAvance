@@ -1,5 +1,6 @@
 ﻿using FlotaVehicular.Application.Interfaces;
 using FlotaVehicular.Domain.Entities;
+using FlotaVehicular.Infrastructure.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Text;

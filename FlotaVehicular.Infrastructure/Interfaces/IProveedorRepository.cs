@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace FlotaVehicular.Infrastructure.Interfaces;
+namespace FlotaVehicular.Infrastructure.Interfaces
 {
     public interface  IProveedorRepository
     {
