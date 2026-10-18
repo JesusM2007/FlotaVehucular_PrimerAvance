@@ -42,6 +42,10 @@ MapsterConfig.RegisterMaps();
 builder.Services.AddOpenApi();
 
 // Pattern Dependency Injection
+// Categorías
+builder.Services.AddScoped<ICategoriaActivoRepository, CategoriaActivoRepository>();
+builder.Services.AddScoped<ICategoriaActivoService, CategoriaActivoService>();
+
 //vehiculo
 builder.Services.AddTransient<IVehiculoRepository, VehiculoRepository>();
 builder.Services.AddTransient<IVehiculoService, VehiculoService>();

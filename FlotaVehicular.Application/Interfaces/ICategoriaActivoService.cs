@@ -9,7 +9,7 @@ namespace FlotaVehicular.Application.Interfaces
     {
         Task<List<CategoriaActivo>> GetAllAsync();
 
-        Task<CategoriaActivo?> GetByIdAsync(int id);
+        Task<CategoriaActivo> GetByIdAsync(int id);
 
         Task<CategoriaActivo> AddAsync(CategoriaActivo categoria);
 
