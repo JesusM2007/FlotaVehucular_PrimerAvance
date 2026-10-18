@@ -15,6 +15,11 @@ if (args.Contains("--vehiculos"))
     await VehiculoChecks.RunAsync();
     return;
 }
+if (args.Contains("--tecnicos"))
+{
+    await TecnicoChecks.RunAsync();
+    return;
+}
 if (args.Contains("--sql"))
 {
     await SqlCategoryChecks.RunAsync();
