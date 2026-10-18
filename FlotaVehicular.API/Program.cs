@@ -6,37 +6,14 @@ using FlotaVehicular.Infrastructure.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using FlotaVehicular.Application.Mapper;
 using Scalar.AspNetCore;
-using FlotaVehicular.API.Filters;
+using FlotaVehicular.API.Configuration;
 using FlotaVehicular.API.Middleware;
-using FlotaVehicular.API.Models;
-using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers(options => options.Filters.Add<ApiErrorResultFilter>())
-    .ConfigureApiBehaviorOptions(options =>
-    {
-        options.InvalidModelStateResponseFactory = context =>
-        {
-            var errors = context.ModelState
-                .Where(entry => entry.Value?.Errors.Count > 0)
-                .ToDictionary(
-                    entry => entry.Key,
-                    entry => entry.Value!.Errors.Select(error =>
-                        string.IsNullOrWhiteSpace(error.ErrorMessage)
-                            ? "El valor enviado no es válido."
-                            : error.ErrorMessage).ToArray());
-
-            return new BadRequestObjectResult(new ApiErrorResponse(
-                "VALIDATION_ERROR",
-                "Revise los campos indicados.",
-                DateTimeOffset.UtcNow,
-                context.HttpContext.TraceIdentifier,
-                errors));
-        };
-    });
+builder.Services.AddApiControllers();
 MapsterConfig.RegisterMaps();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

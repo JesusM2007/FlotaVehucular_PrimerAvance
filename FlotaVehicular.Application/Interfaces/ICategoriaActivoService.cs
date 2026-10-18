@@ -1,20 +1,12 @@
-﻿using FlotaVehicular.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using FlotaVehicular.Application.DTO;
 
-namespace FlotaVehicular.Application.Interfaces
+namespace FlotaVehicular.Application.Interfaces;
+
+public interface ICategoriaActivoService
 {
-    public interface ICategoriaActivoService
-    {
-        Task<List<CategoriaActivo>> GetAllAsync();
-
-        Task<CategoriaActivo> GetByIdAsync(int id);
-
-        Task<CategoriaActivo> AddAsync(CategoriaActivo categoria);
-
-        Task<bool> UpdateAsync(CategoriaActivo categoria);
-
-        Task<bool> DeleteAsync(int id);
-    }
+    Task<List<CategoriaActivoListDto>> GetAllAsync();
+    Task<CategoriaActivoDetailDto> GetByIdAsync(int id);
+    Task<CategoriaActivoDetailDto> AddAsync(CategoriaActivoCreateDto categoria);
+    Task<CategoriaActivoDetailDto> UpdateAsync(int id, CategoriaActivoUpdateDto categoria);
+    Task DeleteAsync(int id);
 }

@@ -17,10 +17,12 @@ namespace FlotaVehicular.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.13")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.HasSequence<int>("CategoriaActivoIds");
 
             modelBuilder.Entity("FlotaVehicular.Domain.Entities.AsignacionTecnico", b =>
                 {
@@ -51,7 +53,9 @@ namespace FlotaVehicular.Infrastructure.Migrations
             modelBuilder.Entity("FlotaVehicular.Domain.Entities.CategoriaActivo", b =>
                 {
                     b.Property<int>("IdCategoria")
-                        .HasColumnType("int");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValueSql("NEXT VALUE FOR [CategoriaActivoIds]");
 
                     b.Property<string>("Descripcion")
                         .HasMaxLength(250)

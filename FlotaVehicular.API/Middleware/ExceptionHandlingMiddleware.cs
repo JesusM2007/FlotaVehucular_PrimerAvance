@@ -1,5 +1,7 @@
 using FlotaVehicular.API.Models;
 using FlotaVehicular.Domain.Exceptions;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 
 namespace FlotaVehicular.API.Middleware;
 
@@ -53,6 +55,10 @@ public sealed class ExceptionHandlingMiddleware
                 BusinessValidationException => StatusCodes.Status400BadRequest,
                 NotFoundException => StatusCodes.Status404NotFound,
                 ConflictException => StatusCodes.Status409Conflict,
+                // Cubre carreras entre la validación y la escritura en SQL Server.
+                DbUpdateException { InnerException: SqlException { Number: 2601 or 2627 or 547 } }
+                    => StatusCodes.Status409Conflict,
+                DbUpdateConcurrencyException => StatusCodes.Status409Conflict,
                 _ => StatusCodes.Status500InternalServerError
             };
 
@@ -75,8 +81,10 @@ public sealed class ExceptionHandlingMiddleware
                 throw;
 
             var error = new ApiErrorResponse(
-                expected ? ((BusinessException)exception).Code : "INTERNAL_ERROR",
-                expected ? exception.Message : "Ocurrió un error inesperado al procesar la solicitud.",
+                exception is BusinessException business ? business.Code : expected ? "CONFLICT" : "INTERNAL_ERROR",
+                exception is BusinessException ? exception.Message : expected
+                    ? "La operación entra en conflicto con datos existentes o relacionados. Consulte el recurso e intente de nuevo."
+                    : "Ocurrió un error inesperado al procesar la solicitud.",
                 DateTimeOffset.UtcNow,
                 context.TraceIdentifier);
 

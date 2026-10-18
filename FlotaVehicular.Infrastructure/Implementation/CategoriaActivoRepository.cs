@@ -1,5 +1,6 @@
 ﻿
 using FlotaVehicular.Domain.Entities;
+using FlotaVehicular.Domain.Queries;
 using FlotaVehicular.Infrastructure.Data;
 using FlotaVehicular.Infrastructure.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -15,19 +16,31 @@ public class CategoriaActivoRepository : ICategoriaActivoRepository
         _context = context;
     }
 
-    public Task<List<CategoriaActivo>> GetAllAsync()
+    public Task<List<CategoriaActivoConsulta>> GetAllAsync()
     {
         return _context.CategoriaActivo
             .AsNoTracking()
             .OrderBy(c => c.IdCategoria)
+            .Select(c => new CategoriaActivoConsulta
+            {
+                Categoria = c,
+                CantidadVehiculos = c.Vehiculos.Count()
+            })
             .ToListAsync();
     }
 
-    public Task<CategoriaActivo?> GetByIdAsync(int id)
+    public Task<CategoriaActivoConsulta?> GetByIdAsync(int id)
     {
         return _context.CategoriaActivo
             .AsNoTracking()
-            .FirstOrDefaultAsync(c => c.IdCategoria == id);
+            .Where(c => c.IdCategoria == id)
+            .Include(c => c.Vehiculos)
+            .Select(c => new CategoriaActivoConsulta
+            {
+                Categoria = c,
+                CantidadVehiculos = c.Vehiculos.Count()
+            })
+            .FirstOrDefaultAsync();
     }
 
     public async Task<CategoriaActivo> AddAsync(
@@ -41,7 +54,8 @@ public class CategoriaActivoRepository : ICategoriaActivoRepository
     public async Task<bool> UpdateAsync(
         CategoriaActivo categoria)
     {
-        _context.CategoriaActivo.Update(categoria);
+        // Marca solo la categoría; no actualiza el grafo de vehículos del detalle.
+        _context.Entry(categoria).State = EntityState.Modified;
         return await _context.SaveChangesAsync() > 0;
     }
 

@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/FlotaVehicular.ApiChecks/FlotaVehicular.ApiChecks.csproj" />
+  </Folder>
   <Project Path="FlotaVehicular.API/FlotaVehicular.API.csproj" />
   <Project Path="FlotaVehicular.Application/FlotaVehicular.Application.csproj" />
   <Project Path="FlotaVehicular.Domain/FlotaVehicular.Domain.csproj" />

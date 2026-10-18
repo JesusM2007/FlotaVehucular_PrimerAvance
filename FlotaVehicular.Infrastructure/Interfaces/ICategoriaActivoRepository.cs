@@ -1,5 +1,5 @@
 ﻿using FlotaVehicular.Domain.Entities;
-using System;
+using FlotaVehicular.Domain.Queries;
 using System.Collections.Generic;
 using System.Text;
 
@@ -7,9 +7,9 @@ namespace FlotaVehicular.Infrastructure.Interfaces
 {
     public interface ICategoriaActivoRepository
     {
-        Task<List<CategoriaActivo>> GetAllAsync();
+        Task<List<CategoriaActivoConsulta>> GetAllAsync();
 
-        Task<CategoriaActivo?> GetByIdAsync(int id);
+        Task<CategoriaActivoConsulta?> GetByIdAsync(int id);
 
         Task<CategoriaActivo> AddAsync(CategoriaActivo categoria);
 

@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "FlotaVehicular.ApiChecks": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:49153;http://localhost:49154"
+    }
+  }
+}

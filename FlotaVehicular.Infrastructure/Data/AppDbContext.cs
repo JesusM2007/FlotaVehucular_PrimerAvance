@@ -28,12 +28,15 @@ public class AppDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder.HasSequence<int>("CategoriaActivoIds");
+
         // CategoriaActivo
         modelBuilder.Entity<CategoriaActivo>(entity =>
         {
             entity.HasKey(e => e.IdCategoria);
             entity.HasIndex(e => e.Nombre).IsUnique();
-            entity.Property(e => e.IdCategoria).ValueGeneratedNever();
+            entity.Property(e => e.IdCategoria)
+                .HasDefaultValueSql("NEXT VALUE FOR [CategoriaActivoIds]");
             entity.Property(e => e.Nombre).HasMaxLength(80);
             entity.Property(e => e.Descripcion).HasMaxLength(250);
         });
