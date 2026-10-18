@@ -24,6 +24,10 @@ namespace FlotaVehicular.Infrastructure.Migrations
 
             modelBuilder.HasSequence<int>("CategoriaActivoIds");
 
+            modelBuilder.HasSequence<int>("EspecialidadIds");
+
+            modelBuilder.HasSequence<int>("TecnicoIds");
+
             modelBuilder.HasSequence<int>("VehiculoIds");
 
             modelBuilder.Entity("FlotaVehicular.Domain.Entities.AsignacionTecnico", b =>
@@ -109,7 +113,9 @@ namespace FlotaVehicular.Infrastructure.Migrations
             modelBuilder.Entity("FlotaVehicular.Domain.Entities.Especialidad", b =>
                 {
                     b.Property<int>("IdEspecialidad")
-                        .HasColumnType("int");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValueSql("NEXT VALUE FOR [EspecialidadIds]");
 
                     b.Property<string>("Descripcion")
                         .HasMaxLength(250)
@@ -353,7 +359,9 @@ namespace FlotaVehicular.Infrastructure.Migrations
             modelBuilder.Entity("FlotaVehicular.Domain.Entities.Tecnico", b =>
                 {
                     b.Property<int>("IdTecnico")
-                        .HasColumnType("int");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValueSql("NEXT VALUE FOR [TecnicoIds]");
 
                     b.Property<bool>("Activo")
                         .HasColumnType("bit");

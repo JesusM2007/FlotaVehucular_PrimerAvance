@@ -30,6 +30,8 @@ public class AppDbContext : DbContext
 
         modelBuilder.HasSequence<int>("CategoriaActivoIds");
         modelBuilder.HasSequence<int>("VehiculoIds");
+        modelBuilder.HasSequence<int>("TecnicoIds");
+        modelBuilder.HasSequence<int>("EspecialidadIds");
 
         // CategoriaActivo
         modelBuilder.Entity<CategoriaActivo>(entity =>
@@ -73,7 +75,7 @@ public class AppDbContext : DbContext
         {
             entity.HasKey(e => e.IdTecnico);
             entity.HasIndex(e => e.Identificacion).IsUnique();
-            entity.Property(e => e.IdTecnico).ValueGeneratedNever();
+            entity.Property(e => e.IdTecnico).HasDefaultValueSql("NEXT VALUE FOR [TecnicoIds]");
             entity.Property(e => e.NombreCompleto).HasMaxLength(100);
             entity.Property(e => e.Identificacion).HasMaxLength(20);
             entity.Property(e => e.Contacto).HasMaxLength(100);
@@ -85,7 +87,7 @@ public class AppDbContext : DbContext
         {
             entity.HasKey(e => e.IdEspecialidad);
             entity.HasIndex(e => e.Nombre).IsUnique();
-            entity.Property(e => e.IdEspecialidad).ValueGeneratedNever();
+            entity.Property(e => e.IdEspecialidad).HasDefaultValueSql("NEXT VALUE FOR [EspecialidadIds]");
             entity.Property(e => e.Nombre).HasMaxLength(80);
             entity.Property(e => e.Descripcion).HasMaxLength(250);
         });
