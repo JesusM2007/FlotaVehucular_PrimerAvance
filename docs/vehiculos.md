@@ -8,7 +8,7 @@ El módulo usa `/api/vehiculos` y DTOs propios. La ruta anterior `/api/Vehiculo`
 dotnet ef database update --project FlotaVehicular.Infrastructure --startup-project FlotaVehicular.API
 ```
 
-`InitialCreate` crea la tabla `Vehiculo` con el nombre y una versión de concurrencia (`rowversion`), y la secuencia `VehiculoIds` con `NEXT VALUE FOR` para generar los IDs en SQL Server. No se deben insertar IDs manualmente.
+`InitialCreate` crea la tabla `Vehiculo` con su nombre; la migración `CompletarVehiculos` agrega la versión de concurrencia (`rowversion`) y la secuencia `VehiculoIds` con `NEXT VALUE FOR` para generar los IDs en SQL Server. No se deben insertar IDs manualmente.
 
 ## Operaciones
 

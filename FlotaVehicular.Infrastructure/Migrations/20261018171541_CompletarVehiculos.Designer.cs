@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FlotaVehicular.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261018175216_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20261018171541_CompletarVehiculos")]
+    partial class CompletarVehiculos
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
