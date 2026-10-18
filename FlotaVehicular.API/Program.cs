@@ -38,9 +38,11 @@ builder.Services.AddTransient<IProveedorService, ProveedorService>();
 builder.Services.AddTransient<IRepuestoRepository, RepuestoRepository>();
 builder.Services.AddTransient<IRepuestoService, RepuestoService>();
 
-//Tecnico
-builder.Services.AddTransient<ITecnicoRepository, TecnicoRepository>();
-builder.Services.AddTransient<ITecnicoService, TecnicoService>();
+//Tecnico y Especialidades
+builder.Services.AddScoped<ITecnicoRepository, TecnicoRepository>();
+builder.Services.AddScoped<ITecnicoService, TecnicoService>();
+builder.Services.AddScoped<IEspecialidadRepository, EspecialidadRepository>();
+builder.Services.AddScoped<IEspecialidadService, EspecialidadService>();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
