@@ -8,6 +8,7 @@ using FlotaVehicular.Application.Mapper;
 using Scalar.AspNetCore;
 using FlotaVehicular.API.Configuration;
 using FlotaVehicular.API.Middleware;
+using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,8 +25,10 @@ builder.Services.AddScoped<ICategoriaActivoRepository, CategoriaActivoRepository
 builder.Services.AddScoped<ICategoriaActivoService, CategoriaActivoService>();
 
 //vehiculo
-builder.Services.AddTransient<IVehiculoRepository, VehiculoRepository>();
-builder.Services.AddTransient<IVehiculoService, VehiculoService>();
+builder.Services.AddScoped<IVehiculoRepository, VehiculoRepository>();
+builder.Services.AddScoped<IVehiculoService, VehiculoService>();
+var imageRoot = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "vehiculos");
+builder.Services.AddSingleton<IVehiculoImageStorage>(new VehiculoImageStorage(imageRoot));
 
 //proveedor
 builder.Services.AddTransient<IProveedorRepository, ProveedorRepository>();
@@ -46,6 +49,13 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 var app = builder.Build();
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+Directory.CreateDirectory(imageRoot);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(imageRoot),
+    RequestPath = "/imagenes/vehiculos",
+    OnPrepareResponse = context => context.Context.Response.Headers["X-Content-Type-Options"] = "nosniff"
+});
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

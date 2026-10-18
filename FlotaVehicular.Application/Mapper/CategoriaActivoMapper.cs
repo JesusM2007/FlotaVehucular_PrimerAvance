@@ -36,8 +36,7 @@ public static class CategoriaActivoMapper
             {
                 IdVehiculo = v.IdVehiculo,
                 Codigo = v.Codigo,
-                // Nombre visible a partir de los atributos actuales de la flota.
-                Nombre = $"{v.Marca} {v.Modelo} ({v.Placa})",
+                Nombre = v.Nombre,
                 Estado = v.Estado
             }).ToList()
     };

@@ -29,6 +29,7 @@ public class AppDbContext : DbContext
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.HasSequence<int>("CategoriaActivoIds");
+        modelBuilder.HasSequence<int>("VehiculoIds");
 
         // CategoriaActivo
         modelBuilder.Entity<CategoriaActivo>(entity =>
@@ -47,7 +48,9 @@ public class AppDbContext : DbContext
             entity.HasKey(e => e.IdVehiculo);
             entity.HasIndex(e => e.Codigo).IsUnique();
             entity.HasIndex(e => e.Placa).IsUnique();
-            entity.Property(e => e.IdVehiculo).ValueGeneratedNever();
+            entity.Property(e => e.IdVehiculo).HasDefaultValueSql("NEXT VALUE FOR [VehiculoIds]");
+            entity.Property(e => e.Nombre).HasMaxLength(150);
+            entity.Property(e => e.RowVersion).IsRowVersion();
             entity.Property(e => e.Codigo).HasMaxLength(20);
             entity.Property(e => e.Placa).HasMaxLength(10);
             entity.Property(e => e.Marca).HasMaxLength(50);

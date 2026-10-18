@@ -24,6 +24,8 @@ namespace FlotaVehicular.Infrastructure.Migrations
 
             modelBuilder.HasSequence<int>("CategoriaActivoIds");
 
+            modelBuilder.HasSequence<int>("VehiculoIds");
+
             modelBuilder.Entity("FlotaVehicular.Domain.Entities.AsignacionTecnico", b =>
                 {
                     b.Property<int>("IdAsignacion")
@@ -410,7 +412,9 @@ namespace FlotaVehicular.Infrastructure.Migrations
             modelBuilder.Entity("FlotaVehicular.Domain.Entities.Vehiculo", b =>
                 {
                     b.Property<int>("IdVehiculo")
-                        .HasColumnType("int");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValueSql("NEXT VALUE FOR [VehiculoIds]");
 
                     b.Property<bool>("Activo")
                         .HasColumnType("bit");
@@ -460,10 +464,21 @@ namespace FlotaVehicular.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
                     b.Property<string>("Placa")
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.Property<int>("UltimoKilometrajeMantenimiento")
                         .HasColumnType("int");

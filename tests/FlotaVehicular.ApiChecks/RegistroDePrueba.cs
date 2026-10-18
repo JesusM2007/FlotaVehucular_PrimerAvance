@@ -14,6 +14,6 @@ internal sealed class RegistroDePrueba : ILoggerProvider
         public bool IsEnabled(LogLevel logLevel) => true;
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state,
             Exception? exception, Func<TState, Exception?, string> formatter) =>
-            entries.Enqueue((logLevel, formatter(state, exception)));
+            entries.Enqueue((logLevel, formatter(state, exception) + (exception == null ? "" : "\n" + exception)));
     }
 }

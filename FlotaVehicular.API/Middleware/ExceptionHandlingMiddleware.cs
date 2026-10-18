@@ -59,6 +59,7 @@ public sealed class ExceptionHandlingMiddleware
                 DbUpdateException { InnerException: SqlException { Number: 2601 or 2627 or 547 } }
                     => StatusCodes.Status409Conflict,
                 DbUpdateConcurrencyException => StatusCodes.Status409Conflict,
+                BadHttpRequestException { StatusCode: 400 or 413 } requestError => requestError.StatusCode,
                 _ => StatusCodes.Status500InternalServerError
             };
 
@@ -81,8 +82,10 @@ public sealed class ExceptionHandlingMiddleware
                 throw;
 
             var error = new ApiErrorResponse(
-                exception is BusinessException business ? business.Code : expected ? "CONFLICT" : "INTERNAL_ERROR",
-                exception is BusinessException ? exception.Message : expected
+                exception is BusinessException business ? business.Code : exception is BadHttpRequestException
+                    ? "INVALID_REQUEST" : expected ? "CONFLICT" : "INTERNAL_ERROR",
+                exception is BusinessException ? exception.Message : exception is BadHttpRequestException
+                    ? "La solicitud es inválida o supera el tamaño permitido." : expected
                     ? "La operación entra en conflicto con datos existentes o relacionados. Consulte el recurso e intente de nuevo."
                     : "Ocurrió un error inesperado al procesar la solicitud.",
                 DateTimeOffset.UtcNow,

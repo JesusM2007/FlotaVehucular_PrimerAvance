@@ -45,7 +45,7 @@ internal sealed class CategoriasRepositoryDePrueba : ICategoriaActivoRepository
     public void AsociarVehiculo(int id) => _categorias[id].Vehiculos.Add(new Vehiculo
     {
         IdVehiculo = 10, IdCategoria = id, Codigo = "BUS-010", Marca = "Mercedes-Benz",
-        Modelo = "Sprinter", Placa = "BUS010", Estado = "Operativo"
+        Modelo = "Sprinter", Placa = "BUS010", Estado = "Operativo", Nombre = "Mercedes-Benz Sprinter (BUS010)"
     });
 
     private static CategoriaActivoConsulta Consultar(CategoriaActivo categoria) => new()

@@ -35,7 +35,7 @@ Ejemplo de creación o actualización:
 }
 ```
 
-Los DTOs rechazan propiedades ajenas al contrato, como `idCategoria` o `vehiculos`. El nombre se guarda sin espacios en los extremos y se comprueba su unicidad sin distinguir mayúsculas. El resumen de cada vehículo presenta id, código, estado y un nombre visible formado por marca, modelo y placa, usando los atributos actuales del vehículo.
+Los DTOs rechazan propiedades ajenas al contrato, como `idCategoria` o `vehiculos`. El nombre se guarda sin espacios en los extremos y se comprueba su unicidad sin distinguir mayúsculas. El resumen de cada vehículo presenta id, código, estado y el nombre persistido del vehículo.
 
 Los errores mantienen `code`, `message`, `timestamp`, `traceId` y, cuando corresponda, `errors` por campo. El `traceId` permite localizar el fallo en los logs. Las restricciones de SQL Server también protegen frente a conflictos entre solicitudes concurrentes.
 

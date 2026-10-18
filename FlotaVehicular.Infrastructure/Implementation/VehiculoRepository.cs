@@ -1,43 +1,50 @@
 using FlotaVehicular.Domain.Entities;
+using FlotaVehicular.Domain.Queries;
 using FlotaVehicular.Infrastructure.Data;
 using FlotaVehicular.Infrastructure.Interfaces;
 using Microsoft.EntityFrameworkCore;
-
 namespace FlotaVehicular.Infrastructure.Implementation;
 
-public class VehiculoRepository : IVehiculoRepository
+public class VehiculoRepository(AppDbContext context) : IVehiculoRepository
 {
-    private readonly AppDbContext _context;
-    public VehiculoRepository(AppDbContext context)
-    {
-        _context = context;
-    }
+    public Task<List<VehiculoConsulta>> GetAllAsync(int? idCategoria, string? estado) =>
+        context.Vehiculo.AsNoTracking().Include(v => v.Categoria)
+            .Where(v => (!idCategoria.HasValue || v.IdCategoria == idCategoria) && (estado == null || v.Estado == estado))
+            .OrderBy(v => v.Codigo)
+            .Select(v => new VehiculoConsulta { Vehiculo = v, CantidadOrdenes = v.Ordenes.Count() }).ToListAsync();
 
-    public async Task<Vehiculo?> AddAsync(Vehiculo vehiculo)
+    public Task<VehiculoConsulta?> GetByIdAsync(int id) =>
+        context.Vehiculo.AsNoTracking().Where(v => v.IdVehiculo == id)
+            .Include(v => v.Categoria).Include(v => v.Ordenes)
+            .Select(v => new VehiculoConsulta { Vehiculo = v, CantidadOrdenes = v.Ordenes.Count() }).FirstOrDefaultAsync();
+
+    public async Task<Vehiculo> AddAsync(Vehiculo vehiculo)
     {
-        _context.Vehiculo.Add(vehiculo);
-        await _context.SaveChangesAsync();
+        context.Vehiculo.Add(vehiculo);
+        await context.SaveChangesAsync();
         return vehiculo;
     }
 
-    public void Delete(int id)
+    public async Task UpdateAsync(Vehiculo vehiculo)
     {
-        _context.Vehiculo.Where(v => v.IdVehiculo == id).ExecuteDelete();
+        context.Entry(vehiculo).State = EntityState.Modified;
+        await context.SaveChangesAsync();
     }
 
-    public async Task<IEnumerable<Vehiculo>> GetAllAsync()
-    {
-        return await _context.Vehiculo.ToListAsync();
-    }
+    public Task<bool> CategoriaExisteAsync(int id) => context.CategoriaActivo.AnyAsync(c => c.IdCategoria == id);
+    public Task<bool> CodigoExisteAsync(string codigo, int? excluirId = null) =>
+        context.Vehiculo.AnyAsync(v => v.Codigo.ToUpper() == codigo && (!excluirId.HasValue || v.IdVehiculo != excluirId));
+    public Task<bool> PlacaExisteAsync(string placa, int? excluirId = null) =>
+        context.Vehiculo.AnyAsync(v => v.Placa.ToUpper() == placa && (!excluirId.HasValue || v.IdVehiculo != excluirId));
 
-    public async Task<Vehiculo?> GetByIdAsync(int id)
-    {
-        return await _context.Vehiculo.AsNoTracking().FirstOrDefaultAsync(v => v.IdVehiculo == id);
-    }
+    // Las condiciones y la escritura son una única sentencia, sin ventana entre revisar y cambiar.
+    public async Task<bool> TryDeactivateAsync(int id, byte[] version) =>
+        await context.Vehiculo.Where(v => v.IdVehiculo == id && v.RowVersion == version && !v.Ordenes.Any())
+            .ExecuteUpdateAsync(setters => setters.SetProperty(v => v.Activo, false).SetProperty(v => v.Estado, "Dado de Baja")) == 1;
 
-    public void Update(Vehiculo vehiculo)
-    {
-        _context.Vehiculo.Update(vehiculo);
-        _context.SaveChanges();
-    }
+    public async Task<bool> TryChangeStateAsync(int id, byte[] version, string estado) =>
+        await context.Vehiculo.Where(v => v.IdVehiculo == id && v.RowVersion == version &&
+            !v.Ordenes.Any(o => o.EstadoActual != "Cerrada" && o.EstadoActual != "Cancelada" && o.EstadoActual != "Rechazada"))
+            .ExecuteUpdateAsync(setters => setters.SetProperty(v => v.Estado, estado)
+                .SetProperty(v => v.Activo, estado != "Dado de Baja")) == 1;
 }

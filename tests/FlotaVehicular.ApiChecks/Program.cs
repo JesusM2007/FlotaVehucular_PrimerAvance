@@ -10,6 +10,11 @@ using FlotaVehicular.Infrastructure.Interfaces;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 
+if (args.Contains("--vehiculos"))
+{
+    await VehiculoChecks.RunAsync();
+    return;
+}
 if (args.Contains("--sql"))
 {
     await SqlCategoryChecks.RunAsync();

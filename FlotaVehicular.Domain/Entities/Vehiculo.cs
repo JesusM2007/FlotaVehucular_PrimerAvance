@@ -5,6 +5,7 @@ public record class Vehiculo
     public int IdVehiculo { get; set; }
     public int IdCategoria { get; set; }
     public string Codigo { get; set; } = null!;
+    public string Nombre { get; set; } = string.Empty;
     public string Placa { get; set; } = null!;
     public string Marca { get; set; } = null!;
     public string Modelo { get; set; } = null!;
@@ -18,6 +19,7 @@ public record class Vehiculo
     public decimal ValorReferencia { get; set; }
     public string? Imagen { get; set; }
     public bool Activo { get; set; } = true;
+    public byte[] RowVersion { get; set; } = Array.Empty<byte>();
 
     public CategoriaActivo Categoria { get; set; } = null!;
     public ICollection<OrdenMantenimiento> Ordenes { get; set; } = new List<OrdenMantenimiento>();

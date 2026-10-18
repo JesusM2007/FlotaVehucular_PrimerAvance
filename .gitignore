@@ -361,3 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Imágenes cargadas en ejecución
+FlotaVehicular.API/App_Data/

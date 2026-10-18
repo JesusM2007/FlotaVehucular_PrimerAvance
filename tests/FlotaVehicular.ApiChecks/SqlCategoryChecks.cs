@@ -44,16 +44,18 @@ internal static class SqlCategoryChecks
             {
                 IdCategoria = 40, Nombre = "Buses existentes", IntervaloKm = 10000, IntervaloDias = 90
             });
-            setup.Vehiculo.Add(new Vehiculo
-            {
-                IdVehiculo = 70, IdCategoria = 40, Codigo = "BUS-070", Placa = "BUS070",
-                Marca = "Mercedes-Benz", Modelo = "Sprinter", Estado = "Operativo", Criticidad = "Alta",
-                Anio = 2024, FechaAdquisicion = new DateTime(2024, 1, 1)
-            });
             await setup.SaveChangesAsync();
+            // Datos de la versión anterior: aún no existen Nombre ni RowVersion.
+            await setup.Database.ExecuteSqlRawAsync("""
+                INSERT INTO Vehiculo (IdVehiculo, IdCategoria, Codigo, Placa, Marca, Modelo, Anio,
+                    KilometrajeActual, UltimoKilometrajeMantenimiento, Criticidad, Estado,
+                    FechaAdquisicion, ValorReferencia, Activo)
+                VALUES (70, 40, 'BUS-070', 'BUS070', 'Mercedes-Benz', 'Sprinter', 2024,
+                    0, 0, 'Alta', 'Operativo', '20240101', 0, 1);
+                """);
             setup.ChangeTracker.Clear();
             await setup.Database.MigrateAsync();
-            Check((await setup.Database.GetAppliedMigrationsAsync()).Count() == 2,
+            Check((await setup.Database.GetAppliedMigrationsAsync()).Count() == setup.Database.GetMigrations().Count(),
                 "Migración incremental aplicada sobre datos existentes");
 
             var created = await Request(s => s.AddAsync(new CategoriaActivoCreateDto
