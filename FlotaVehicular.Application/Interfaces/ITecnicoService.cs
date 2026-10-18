@@ -1,16 +1,14 @@
-﻿using FlotaVehicular.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using FlotaVehicular.Application.DTO;
 
-namespace FlotaVehicular.Application.Interfaces
+namespace FlotaVehicular.Application.Interfaces;
+
+public interface ITecnicoService
 {
-    public interface ITecnicoService
-    {
-        Task<IEnumerable<Tecnico>> GetAllAsync();
-        Task<Tecnico?> GetByIdAsync(int id);
-        Task<Tecnico?> AddAsync(Tecnico tecnico);
-        void Update(Tecnico tecnico);
-        void Delete(int id);
-    }
+    Task<List<TecnicoListDto>> GetAllAsync(TecnicoFiltroDto filtro);
+    Task<TecnicoDetailDto> GetByIdAsync(int id);
+    Task<TecnicoDetailDto> AddAsync(TecnicoCreateDto dto);
+    Task<TecnicoDetailDto> UpdateAsync(int id, TecnicoUpdateDto dto);
+    Task DeleteAsync(int id);
+    Task<TecnicoDetailDto> AsociarEspecialidadAsync(int id, AsignarEspecialidadDto dto);
+    Task<TecnicoDetailDto> DesasociarEspecialidadAsync(int id, int idEspecialidad);
 }
