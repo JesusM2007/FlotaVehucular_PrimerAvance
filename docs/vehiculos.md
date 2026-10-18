@@ -8,7 +8,7 @@ El módulo usa `/api/vehiculos` y DTOs propios. La ruta anterior `/api/Vehiculo`
 dotnet ef database update --project FlotaVehicular.Infrastructure --startup-project FlotaVehicular.API
 ```
 
-`CompletarVehiculos` agrega el nombre y una versión de concurrencia (`rowversion`). Para los vehículos anteriores, el nombre inicial se obtiene de marca, modelo y placa. Una secuencia genera los IDs nuevos a partir del mayor existente, sin recrear la tabla ni perder relaciones. No se deben insertar IDs manualmente después de la migración. La reversión conserva los vehículos pero elimina las nuevas columnas.
+`InitialCreate` crea la tabla `Vehiculo` con el nombre y una versión de concurrencia (`rowversion`), y la secuencia `VehiculoIds` con `NEXT VALUE FOR` para generar los IDs en SQL Server. No se deben insertar IDs manualmente.
 
 ## Operaciones
 

@@ -11,11 +11,17 @@ namespace FlotaVehicular.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.CreateSequence<int>(
+                name: "CategoriaActivoIds");
+
+            migrationBuilder.CreateSequence<int>(
+                name: "VehiculoIds");
+
             migrationBuilder.CreateTable(
                 name: "CategoriaActivo",
                 columns: table => new
                 {
-                    IdCategoria = table.Column<int>(type: "int", nullable: false),
+                    IdCategoria = table.Column<int>(type: "int", nullable: false, defaultValueSql: "NEXT VALUE FOR [CategoriaActivoIds]"),
                     Nombre = table.Column<string>(type: "nvarchar(80)", maxLength: 80, nullable: false),
                     Descripcion = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
                     IntervaloKm = table.Column<int>(type: "int", nullable: false),
@@ -93,9 +99,10 @@ namespace FlotaVehicular.Infrastructure.Migrations
                 name: "Vehiculo",
                 columns: table => new
                 {
-                    IdVehiculo = table.Column<int>(type: "int", nullable: false),
+                    IdVehiculo = table.Column<int>(type: "int", nullable: false, defaultValueSql: "NEXT VALUE FOR [VehiculoIds]"),
                     IdCategoria = table.Column<int>(type: "int", nullable: false),
                     Codigo = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    Nombre = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                     Placa = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
                     Marca = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Modelo = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
@@ -108,7 +115,8 @@ namespace FlotaVehicular.Infrastructure.Migrations
                     FechaAdquisicion = table.Column<DateTime>(type: "date", nullable: false),
                     ValorReferencia = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     Imagen = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    Activo = table.Column<bool>(type: "bit", nullable: false)
+                    Activo = table.Column<bool>(type: "bit", nullable: false),
+                    RowVersion = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -429,6 +437,12 @@ namespace FlotaVehicular.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "CategoriaActivo");
+
+            migrationBuilder.DropSequence(
+                name: "CategoriaActivoIds");
+
+            migrationBuilder.DropSequence(
+                name: "VehiculoIds");
         }
     }
 }

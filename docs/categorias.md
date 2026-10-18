@@ -10,7 +10,7 @@ Configurar `ConnectionStrings:DefaultConnection` en el entorno local y aplicar l
 dotnet ef database update --project FlotaVehicular.Infrastructure --startup-project FlotaVehicular.API
 ```
 
-La migración `GenerarIdsCategorias` agrega una secuencia y un valor predeterminado. La secuencia continúa después del mayor identificador existente; conserva las categorías y sus relaciones. Se usa una secuencia porque permite generar IDs sin reconstruir la columna ni sus claves foráneas. No se deben asignar nuevos IDs manualmente después de esta migración.
+La migración `InitialCreate` crea la secuencia `CategoriaActivoIds` y el valor predeterminado `NEXT VALUE FOR` para `IdCategoria`. Se usa una secuencia porque permite generar IDs en SQL Server sin reconstruir la columna ni sus claves foráneas. No se deben asignar nuevos IDs manualmente.
 
 ## Operaciones en Scalar
 
