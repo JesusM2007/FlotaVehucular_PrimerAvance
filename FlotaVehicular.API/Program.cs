@@ -6,7 +6,6 @@ using FlotaVehicular.Infrastructure.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using FlotaVehicular.Application.Mapper;
 using Scalar.AspNetCore;
-using FlotaVehicular.API.Middleware;
 using Microsoft.Extensions.FileProviders;
 using Mapster;
 using MapsterMapper;
@@ -58,8 +57,6 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 );
 
 var app = builder.Build();
-
-app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 Directory.CreateDirectory(imageRoot);
 

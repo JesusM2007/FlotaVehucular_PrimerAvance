@@ -1,94 +1,218 @@
-﻿using System.ComponentModel.DataAnnotations;
-using FlotaVehicular.Application.DTO;
+﻿using FlotaVehicular.Application.DTO;
 using FlotaVehicular.Application.Interfaces;
 using FlotaVehicular.Application.Mapper;
+using FlotaVehicular.Domain.DTO.PatternResult;
+using FlotaVehicular.Domain.Entities;
 using FlotaVehicular.Domain.Exceptions;
-using FlotaVehicular.Domain.Queries;
 using FlotaVehicular.Infrastructure.Interfaces;
+using MapsterMapper;
+using System.ComponentModel.DataAnnotations;
 
 namespace FlotaVehicular.Application.Implementation;
 
-public class TecnicoService(ITecnicoRepository repository) : ITecnicoService
+public class TecnicoService : ITecnicoService
 {
-    public async Task<List<TecnicoListDto>> GetAllAsync(TecnicoFiltroDto filtro)
+    private readonly ITecnicoRepository _repository;
+    private readonly IMapper _mapper;
+
+    public TecnicoService(
+        ITecnicoRepository repository,
+        IMapper mapper)
     {
-        Validar(filtro);
-        return (await repository.GetAllAsync(filtro.Disponibilidad, filtro.IdEspecialidad))
-            .Select(TecnicoMapper.ToListDto).ToList();
+        _repository = repository;
+        _mapper = mapper;
     }
 
-    public async Task<TecnicoDetailDto> GetByIdAsync(int id) =>
-        TecnicoMapper.ToDetailDto(await ObtenerAsync(id));
-
-    public async Task<TecnicoDetailDto> AddAsync(TecnicoCreateDto dto)
+    // GET ALL
+    public async Task<Result<IEnumerable<TecnicoListDto>>> GetAllAsync(
+        TecnicoFiltroDto filtro)
     {
-        Validar(dto);
-        var tecnico = TecnicoMapper.ToEntity(dto);
-        if (await repository.ExisteIdentificacionAsync(tecnico.Identificacion))
-            throw new ConflictException("Ya existe un técnico con esa identificación.");
+        var tecnicos = await _repository.GetAllAsync(
+            filtro.Disponibilidad,
+            filtro.IdEspecialidad);
 
-        var creado = await repository.AddAsync(tecnico);
-        return TecnicoMapper.ToDetailDto(new TecnicoConsulta { Tecnico = creado });
+        var data = _mapper.Map<IEnumerable<TecnicoListDto>>(
+            tecnicos);
+
+        return Result<IEnumerable<TecnicoListDto>>.Success(data);
     }
 
-    public async Task<TecnicoDetailDto> UpdateAsync(int id, TecnicoUpdateDto dto)
+    // GET BY ID
+    public async Task<Result<TecnicoDetailDto>> GetByIdAsync(int id)
     {
-        var consulta = await ObtenerAsync(id);
-        Validar(dto);
-        var datos = TecnicoMapper.ToEntity(dto);
-        if (await repository.ExisteIdentificacionAsync(datos.Identificacion, id))
-            throw new ConflictException("Ya existe un técnico con esa identificación.");
+        var tecnico = await _repository.GetByIdAsync(id);
 
-        var existente = consulta.Tecnico;
-        existente.NombreCompleto = datos.NombreCompleto;
-        existente.Identificacion = datos.Identificacion;
-        existente.Contacto = datos.Contacto;
-        existente.Disponibilidad = datos.Disponibilidad;
-        existente.TarifaPorHora = datos.TarifaPorHora;
-        await repository.UpdateAsync(existente);
-        return TecnicoMapper.ToDetailDto(consulta);
+        if (tecnico is null)
+            return Result<TecnicoDetailDto>.Failure(
+                404, "Not Found", $"El técnico {id} no existe.");
+
+        var data = _mapper.Map<TecnicoDetailDto>(tecnico);
+
+        return Result<TecnicoDetailDto>.Success(data);
     }
 
-    public async Task DeleteAsync(int id)
+    // CREATE
+    public async Task<Result<TecnicoDetailDto>> AddAsync(
+        TecnicoCreateDto dto)
     {
-        await ObtenerAsync(id);
-        if (await repository.TieneEspecialidadesAsync(id))
-            throw new ConflictException("No se puede eliminar un técnico con especialidades asociadas; desasócielas primero.");
-        if (await repository.TieneAsignacionesAsync(id))
-            throw new ConflictException("No se puede eliminar un técnico con órdenes asignadas.");
-        if (!await repository.DeleteAsync(id))
-            throw new NotFoundException($"El técnico {id} no existe.");
+        if (string.IsNullOrWhiteSpace(dto.NombreCompleto) ||
+            string.IsNullOrWhiteSpace(dto.Identificacion))
+            return Result<TecnicoDetailDto>.Failure(
+                400, "Bad Request",
+                "El nombre y la identificación son obligatorios.");
+
+        string identificacion = dto.Identificacion.Trim();
+
+        if (await _repository.ExisteIdentificacionAsync(identificacion))
+            return Result<TecnicoDetailDto>.Failure(
+                409, "Conflict",
+                "Ya existe un técnico con esa identificación.");
+
+        var tecnico = _mapper.Map<Tecnico>(dto);
+
+        tecnico.NombreCompleto = dto.NombreCompleto.Trim();
+        tecnico.Identificacion = identificacion;
+        tecnico.Activo = true;
+
+        var creado = await _repository.AddAsync(tecnico);
+
+        var data = _mapper.Map<TecnicoDetailDto>(creado);
+
+        return Result<TecnicoDetailDto>.Success(
+            data, 201, "Created",
+            "Técnico registrado correctamente.");
     }
 
-    public async Task<TecnicoDetailDto> AsociarEspecialidadAsync(int id, AsignarEspecialidadDto dto)
+    // UPDATE
+    public async Task<Result<TecnicoDetailDto>> UpdateAsync(
+        int id, TecnicoUpdateDto dto)
     {
-        await ObtenerAsync(id);
-        Validar(dto);
-        if (!await repository.EspecialidadExisteAsync(dto.IdEspecialidad))
-            throw new NotFoundException($"La especialidad {dto.IdEspecialidad} no existe.");
-        if (await repository.TieneEspecialidadAsync(id, dto.IdEspecialidad))
-            throw new ConflictException("El técnico ya tiene esa especialidad asociada.");
+        var existente = await _repository.GetByIdAsync(id);
 
-        await repository.AsociarEspecialidadAsync(id, dto.IdEspecialidad, dto.NivelCertificacion.Trim(), dto.FechaDesde.Date);
+        if (existente is null)
+            return Result<TecnicoDetailDto>.Failure(
+                404, "Not Found", $"El técnico {id} no existe.");
+
+        if (string.IsNullOrWhiteSpace(dto.NombreCompleto) ||
+            string.IsNullOrWhiteSpace(dto.Identificacion))
+            return Result<TecnicoDetailDto>.Failure(
+                400, "Bad Request",
+                "El nombre y la identificación son obligatorios.");
+
+        string identificacion = dto.Identificacion.Trim();
+
+        if (await _repository.ExisteIdentificacionAsync(
+            identificacion, id))
+            return Result<TecnicoDetailDto>.Failure(
+                409, "Conflict",
+                "Ya existe un técnico con esa identificación.");
+
+        var tecnico = _mapper.Map<Tecnico>(dto);
+
+        tecnico.IdTecnico = id;
+        tecnico.NombreCompleto = dto.NombreCompleto.Trim();
+        tecnico.Identificacion = identificacion;
+        tecnico.Activo = existente.Activo;
+
+        if (!await _repository.UpdateAsync(tecnico))
+            return Result<TecnicoDetailDto>.Failure(
+                404, "Not Found", $"El técnico {id} no existe.");
+
+        var actualizado = await _repository.GetByIdAsync(id);
+
+        if (actualizado is null)
+            return Result<TecnicoDetailDto>.Failure(
+                404, "Not Found", $"El técnico {id} no existe.");
+
+        var data = _mapper.Map<TecnicoDetailDto>(actualizado);
+
+        return Result<TecnicoDetailDto>.Success(
+            data, 200, "OK",
+            "Técnico actualizado correctamente.");
+    }
+
+    // DELETE
+    public async Task<Result<int>> DeleteAsync(int id)
+    {
+        var tecnico = await _repository.GetByIdAsync(id);
+
+        if (tecnico is null)
+            return Result<int>.Failure(
+                404, "Not Found", $"El técnico {id} no existe.");
+
+        if (await _repository.TieneEspecialidadesAsync(id))
+            return Result<int>.Failure(
+                409, "Conflict",
+                "No se puede eliminar un técnico con especialidades asociadas.");
+
+        if (await _repository.TieneAsignacionesAsync(id))
+            return Result<int>.Failure(
+                409, "Conflict",
+                "No se puede eliminar un técnico con órdenes asignadas.");
+
+        if (!await _repository.DeleteAsync(id))
+            return Result<int>.Failure(
+                404, "Not Found", $"El técnico {id} no existe.");
+
+        return Result<int>.Success(
+            id, 200, "OK",
+            "Técnico eliminado correctamente.");
+    }
+
+    // ASOCIAR ESPECIALIDAD
+    public async Task<Result<TecnicoDetailDto>> AsociarEspecialidadAsync(
+        int id, AsignarEspecialidadDto dto)
+    {
+        var tecnico = await _repository.GetByIdAsync(id);
+
+        if (tecnico is null)
+            return Result<TecnicoDetailDto>.Failure(
+                404, "Not Found", $"El técnico {id} no existe.");
+
+        if (!await _repository.EspecialidadExisteAsync(
+            dto.IdEspecialidad))
+            return Result<TecnicoDetailDto>.Failure(
+                404, "Not Found",
+                $"La especialidad {dto.IdEspecialidad} no existe.");
+
+        if (await _repository.TieneEspecialidadAsync(
+            id, dto.IdEspecialidad))
+            return Result<TecnicoDetailDto>.Failure(
+                409, "Conflict",
+                "El técnico ya tiene esa especialidad.");
+
+        if (string.IsNullOrWhiteSpace(dto.NivelCertificacion) ||
+            dto.FechaDesde == default ||
+            dto.FechaDesde.Date > DateTime.Today)
+            return Result<TecnicoDetailDto>.Failure(
+                400, "Bad Request",
+                "La certificación y la fecha deben ser válidas.");
+
+        await _repository.AsociarEspecialidadAsync(
+            id,
+            dto.IdEspecialidad,
+            dto.NivelCertificacion.Trim(),
+            dto.FechaDesde.Date);
+
         return await GetByIdAsync(id);
     }
 
-    public async Task<TecnicoDetailDto> DesasociarEspecialidadAsync(int id, int idEspecialidad)
+    // DESASOCIAR ESPECIALIDAD
+    public async Task<Result<TecnicoDetailDto>> DesasociarEspecialidadAsync(
+        int id, int idEspecialidad)
     {
-        await ObtenerAsync(id);
-        if (!await repository.DesasociarEspecialidadAsync(id, idEspecialidad))
-            throw new NotFoundException("El técnico no tiene esa especialidad asociada.");
+        var tecnico = await _repository.GetByIdAsync(id);
+
+        if (tecnico is null)
+            return Result<TecnicoDetailDto>.Failure(
+                404, "Not Found", $"El técnico {id} no existe.");
+
+        if (!await _repository.DesasociarEspecialidadAsync(
+            id, idEspecialidad))
+            return Result<TecnicoDetailDto>.Failure(
+                404, "Not Found",
+                "El técnico no tiene esa especialidad asociada.");
+
         return await GetByIdAsync(id);
-    }
-
-    private async Task<TecnicoConsulta> ObtenerAsync(int id) =>
-        await repository.GetByIdAsync(id) ?? throw new NotFoundException($"El técnico {id} no existe.");
-
-    private static void Validar(object dto)
-    {
-        // Reutiliza las reglas del contrato si el servicio se invoca fuera de MVC.
-        var errores = new List<ValidationResult>();
-        if (!Validator.TryValidateObject(dto, new ValidationContext(dto), errores, true))
-            throw new BusinessValidationException(string.Join(" ", errores.Select(e => e.ErrorMessage)));
     }
 }

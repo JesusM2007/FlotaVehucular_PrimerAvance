@@ -5,8 +5,8 @@ namespace FlotaVehicular.Infrastructure.Interfaces;
 
 public interface ITecnicoRepository
 {
-    Task<List<TecnicoConsulta>> GetAllAsync(bool? disponibilidad, int? idEspecialidad);
-    Task<TecnicoConsulta?> GetByIdAsync(int id);
+    Task<List<Tecnico>> GetAllAsync(bool? disponibilidad, int? idEspecialidad);
+    Task<Tecnico?> GetByIdAsync(int id);
     Task<Tecnico> AddAsync(Tecnico tecnico);
     Task<bool> UpdateAsync(Tecnico tecnico);
     Task<bool> DeleteAsync(int id);

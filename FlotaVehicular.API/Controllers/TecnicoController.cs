@@ -5,76 +5,90 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace FlotaVehicular.API.Controllers;
 
-[Route("api/tecnicos")]
 [ApiController]
-[Produces("application/json")]
-[ProducesResponseType<ApiErrorResponse>(400)]
-[ProducesResponseType<ApiErrorResponse>(404)]
-[ProducesResponseType<ApiErrorResponse>(409)]
-[ProducesResponseType<ApiErrorResponse>(500)]
-public class TecnicoController(ITecnicoService service, ILogger<TecnicoController> logger) : ControllerBase
+[Route("api/tecnicos")]
+public class TecnicoController : ControllerBase
 {
+    private readonly ITecnicoService _service;
+
+    public TecnicoController(ITecnicoService service)
+    {
+        _service = service;
+    }
+
+    // GET ALL
     [HttpGet]
-    [EndpointSummary("Lista técnicos con filtro por disponibilidad y especialidad, e incluye la cantidad de especialidades.")]
-    [ProducesResponseType<List<TecnicoListDto>>(200)]
-    public async Task<ActionResult<List<TecnicoListDto>>> GetAll([FromQuery] TecnicoFiltroDto filtro) =>
-        Ok(await service.GetAllAsync(filtro));
+    public async Task<IActionResult> GetAllAsync(
+        [FromQuery] TecnicoFiltroDto filtro)
+    {
+        var result = await _service.GetAllAsync(filtro);
 
+        return StatusCode(result.Status, result);
+    }
+
+    // GET BY ID
     [HttpGet("{id:int}", Name = "GetTecnicoById")]
-    [EndpointSummary("Consulta un técnico con su contacto y el detalle de sus especialidades con antigüedad.")]
-    [ProducesResponseType<TecnicoDetailDto>(200)]
-    public async Task<ActionResult<TecnicoDetailDto>> GetById(int id) => Ok(await service.GetByIdAsync(id));
+    public async Task<IActionResult> GetByIdAsync(int id)
+    {
+        var result = await _service.GetByIdAsync(id);
 
+        return StatusCode(result.Status, result);
+    }
+
+    // POST
     [HttpPost]
-    [EndpointSummary("Registra un técnico con identificación única e identificador generado por SQL Server.")]
-    [ProducesResponseType<TecnicoDetailDto>(201)]
-    public async Task<ActionResult<TecnicoDetailDto>> Create(TecnicoCreateDto dto)
+    public async Task<IActionResult> AddAsync(
+        [FromBody] TecnicoCreateDto dto)
     {
-        var result = await service.AddAsync(dto);
-        Log("creado", result.IdTecnico);
-        return CreatedAtRoute("GetTecnicoById", new { id = result.IdTecnico }, result);
+        var result = await _service.AddAsync(dto);
+
+        if (!result.IsSuccess)
+            return StatusCode(result.Status, result);
+
+        return CreatedAtRoute(
+            "GetTecnicoById",
+            new { id = result.Data!.IdTecnico },
+            result);
     }
 
+    // PUT
     [HttpPut("{id:int}")]
-    [EndpointSummary("Actualiza los datos de un técnico sin modificar sus especialidades.")]
-    [ProducesResponseType<TecnicoDetailDto>(200)]
-    public async Task<ActionResult<TecnicoDetailDto>> Update(int id, TecnicoUpdateDto dto)
+    public async Task<IActionResult> UpdateAsync(
+        int id, [FromBody] TecnicoUpdateDto dto)
     {
-        var result = await service.UpdateAsync(id, dto);
-        Log("actualizado", id);
-        return Ok(result);
+        var result = await _service.UpdateAsync(id, dto);
+
+        return StatusCode(result.Status, result);
     }
 
+    // DELETE
     [HttpDelete("{id:int}")]
-    [EndpointSummary("Elimina un técnico sin especialidades ni órdenes asignadas.")]
-    [ProducesResponseType(204)]
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> DeleteAsync(int id)
     {
-        await service.DeleteAsync(id);
-        Log("eliminado", id);
-        return NoContent();
+        var result = await _service.DeleteAsync(id);
+
+        return StatusCode(result.Status, result);
     }
 
+    // ASOCIAR ESPECIALIDAD
     [HttpPost("{id:int}/especialidades")]
-    [EndpointSummary("Asocia una especialidad al técnico con nivel de certificación y fecha desde la que la posee.")]
-    [ProducesResponseType<TecnicoDetailDto>(200)]
-    public async Task<ActionResult<TecnicoDetailDto>> AsociarEspecialidad(int id, AsignarEspecialidadDto dto)
+    public async Task<IActionResult> AsociarEspecialidadAsync(
+        int id, [FromBody] AsignarEspecialidadDto dto)
     {
-        var result = await service.AsociarEspecialidadAsync(id, dto);
-        Log("especialidad asociada", id);
-        return Ok(result);
+        var result = await _service.AsociarEspecialidadAsync(
+            id, dto);
+
+        return StatusCode(result.Status, result);
     }
 
+    // DESASOCIAR ESPECIALIDAD
     [HttpDelete("{id:int}/especialidades/{idEspecialidad:int}")]
-    [EndpointSummary("Desasocia una especialidad del técnico.")]
-    [ProducesResponseType<TecnicoDetailDto>(200)]
-    public async Task<ActionResult<TecnicoDetailDto>> DesasociarEspecialidad(int id, int idEspecialidad)
+    public async Task<IActionResult> DesasociarEspecialidadAsync(
+        int id, int idEspecialidad)
     {
-        var result = await service.DesasociarEspecialidadAsync(id, idEspecialidad);
-        Log("especialidad desasociada", id);
-        return Ok(result);
-    }
+        var result = await _service.DesasociarEspecialidadAsync(
+            id, idEspecialidad);
 
-    private void Log(string action, int id) => logger.LogInformation(
-        "Técnico {TecnicoId}: {Action}. TraceId: {TraceId}", id, action, HttpContext.TraceIdentifier);
+        return StatusCode(result.Status, result);
+    }
 }
