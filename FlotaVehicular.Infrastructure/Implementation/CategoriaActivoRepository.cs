@@ -1,6 +1,5 @@
 ﻿
 using FlotaVehicular.Domain.Entities;
-using FlotaVehicular.Domain.Queries;
 using FlotaVehicular.Infrastructure.Data;
 using FlotaVehicular.Infrastructure.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -16,31 +15,21 @@ public class CategoriaActivoRepository : ICategoriaActivoRepository
         _context = context;
     }
 
-    public Task<List<CategoriaActivoConsulta>> GetAllAsync()
+    public Task<List<CategoriaActivo>> GetAllAsync()
     {
         return _context.CategoriaActivo
             .AsNoTracking()
+            .Include(c => c.Vehiculos)
             .OrderBy(c => c.IdCategoria)
-            .Select(c => new CategoriaActivoConsulta
-            {
-                Categoria = c,
-                CantidadVehiculos = c.Vehiculos.Count()
-            })
             .ToListAsync();
     }
 
-    public Task<CategoriaActivoConsulta?> GetByIdAsync(int id)
+    public Task<CategoriaActivo?> GetByIdAsync(int id)
     {
         return _context.CategoriaActivo
             .AsNoTracking()
-            .Where(c => c.IdCategoria == id)
             .Include(c => c.Vehiculos)
-            .Select(c => new CategoriaActivoConsulta
-            {
-                Categoria = c,
-                CantidadVehiculos = c.Vehiculos.Count()
-            })
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(c => c.IdCategoria == id);
     }
 
     public async Task<CategoriaActivo> AddAsync(
