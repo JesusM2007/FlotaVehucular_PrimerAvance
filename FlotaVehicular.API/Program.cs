@@ -6,16 +6,24 @@ using FlotaVehicular.Infrastructure.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using FlotaVehicular.Application.Mapper;
 using Scalar.AspNetCore;
-using FlotaVehicular.API.Configuration;
 using FlotaVehicular.API.Middleware;
 using Microsoft.Extensions.FileProviders;
+using Mapster;
+using MapsterMapper;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddApiControllers();
+builder.Services.AddControllers();
+
 MapsterConfig.RegisterMaps();
+
+var config = TypeAdapterConfig.GlobalSettings;
+
+builder.Services.AddSingleton(config);
+builder.Services.AddScoped<IMapper, ServiceMapper>();
+builder.Services.AddMapster();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
@@ -38,9 +46,10 @@ builder.Services.AddTransient<IProveedorService, ProveedorService>();
 builder.Services.AddTransient<IRepuestoRepository, RepuestoRepository>();
 builder.Services.AddTransient<IRepuestoService, RepuestoService>();
 
-//Tecnico y Especialidades
+//Tecnico
 builder.Services.AddScoped<ITecnicoRepository, TecnicoRepository>();
 builder.Services.AddScoped<ITecnicoService, TecnicoService>();
+//Especialidades
 builder.Services.AddScoped<IEspecialidadRepository, EspecialidadRepository>();
 builder.Services.AddScoped<IEspecialidadService, EspecialidadService>();
 
@@ -51,7 +60,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 var app = builder.Build();
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+
 Directory.CreateDirectory(imageRoot);
+
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(imageRoot),

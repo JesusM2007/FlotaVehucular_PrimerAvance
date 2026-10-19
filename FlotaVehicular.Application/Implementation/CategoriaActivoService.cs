@@ -1,74 +1,137 @@
-using System.ComponentModel.DataAnnotations;
+
 using FlotaVehicular.Application.DTO;
 using FlotaVehicular.Application.Interfaces;
-using FlotaVehicular.Application.Mapper;
-using FlotaVehicular.Domain.Exceptions;
-using FlotaVehicular.Domain.Queries;
+using FlotaVehicular.Domain.DTO;
+using FlotaVehicular.Domain.DTO.PatternResult;
+using FlotaVehicular.Domain.Entities;
 using FlotaVehicular.Infrastructure.Interfaces;
+using MapsterMapper;
 
 namespace FlotaVehicular.Application.Implementation;
 
 public class CategoriaActivoService : ICategoriaActivoService
 {
     private readonly ICategoriaActivoRepository _repository;
+    private readonly IMapper _mapper;
 
-    public CategoriaActivoService(ICategoriaActivoRepository repository)
+    public CategoriaActivoService(
+        ICategoriaActivoRepository repository,
+        IMapper mapper)
     {
         _repository = repository;
+        _mapper = mapper;
     }
 
-    public async Task<List<CategoriaActivoListDto>> GetAllAsync() =>
-        (await _repository.GetAllAsync()).Select(CategoriaActivoMapper.ToListDto).ToList();
-
-    public async Task<CategoriaActivoDetailDto> GetByIdAsync(int id) =>
-        CategoriaActivoMapper.ToDetailDto(await ObtenerAsync(id));
-
-    public async Task<CategoriaActivoDetailDto> AddAsync(CategoriaActivoCreateDto dto)
+    // GET ALL
+    public async Task<Result<IEnumerable<CategoriaActivoListDto>>> GetAllAsync()
     {
-        ValidarDatos(dto);
-        var categoria = CategoriaActivoMapper.ToEntity(dto);
-        if (await _repository.ExisteNombreAsync(categoria.Nombre))
-            throw new ConflictException("Ya existe una categoría con ese nombre.");
+        var categorias = await _repository.GetAllAsync();
 
-        var creada = await _repository.AddAsync(categoria);
-        return CategoriaActivoMapper.ToDetailDto(new CategoriaActivoConsulta { Categoria = creada });
+        var data = _mapper.Map<IEnumerable<CategoriaActivoListDto>>(categorias);
+
+        return Result<IEnumerable<CategoriaActivoListDto>>.Success(data);
     }
 
-    public async Task<CategoriaActivoDetailDto> UpdateAsync(int id, CategoriaActivoUpdateDto dto)
+    // GET BY ID
+    public async Task<Result<CategoriaActivoDetailDto>> GetByIdAsync(int id)
     {
-        var consulta = await ObtenerAsync(id);
-        ValidarDatos(dto);
-        var datos = CategoriaActivoMapper.ToEntity(dto);
-        if (await _repository.ExisteNombreAsync(datos.Nombre, id))
-            throw new ConflictException("Ya existe una categoría con ese nombre.");
+        var categoria = await _repository.GetByIdAsync(id);
 
-        var existente = consulta.Categoria;
-        existente.Nombre = datos.Nombre;
-        existente.Descripcion = datos.Descripcion;
-        existente.IntervaloKm = datos.IntervaloKm;
-        existente.IntervaloDias = datos.IntervaloDias;
-        await _repository.UpdateAsync(existente);
-        return CategoriaActivoMapper.ToDetailDto(consulta);
+        if (categoria is null)
+            return Result<CategoriaActivoDetailDto>.Failure(
+                404, "Not Found", $"La categoría {id} no existe.");
+
+        var data = _mapper.Map<CategoriaActivoDetailDto>(categoria);
+
+        return Result<CategoriaActivoDetailDto>.Success(data);
     }
 
-    public async Task DeleteAsync(int id)
+    // CREATE
+    public async Task<Result<CategoriaActivoDetailDto>> AddAsync(
+        CategoriaActivoCreateDto dto)
     {
-        await ObtenerAsync(id);
+        if (string.IsNullOrWhiteSpace(dto.Nombre))
+            return Result<CategoriaActivoDetailDto>.Failure(
+                400, "Bad Request", "El nombre es obligatorio.");
+
+        var nombre = dto.Nombre.Trim();
+
+        if (await _repository.ExisteNombreAsync(nombre))
+            return Result<CategoriaActivoDetailDto>.Failure(
+                409, "Conflict",
+                "Ya existe una categoría con ese nombre.");
+
+        var entidad = _mapper.Map<CategoriaActivo>(dto);
+        entidad.Nombre = nombre;
+
+        var creada = await _repository.AddAsync(entidad);
+
+        var data = _mapper.Map<CategoriaActivoDetailDto>(creada);
+
+        return Result<CategoriaActivoDetailDto>.Success(
+            data, 201, "Created", "Categoría registrada correctamente.");
+    }
+
+    // UPDATE
+    public async Task<Result<CategoriaActivoDetailDto>> UpdateAsync(
+        int id, CategoriaActivoUpdateDto dto)
+    {
+        var existente = await _repository.GetByIdAsync(id);
+
+        if (existente is null)
+            return Result<CategoriaActivoDetailDto>.Failure(
+                404, "Not Found", $"La categoría {id} no existe.");
+
+        if (string.IsNullOrWhiteSpace(dto.Nombre))
+            return Result<CategoriaActivoDetailDto>.Failure(
+                400, "Bad Request", "El nombre es obligatorio.");
+
+        var nombre = dto.Nombre.Trim();
+
+        if (await _repository.ExisteNombreAsync(nombre, id))
+            return Result<CategoriaActivoDetailDto>.Failure(
+                409, "Conflict",
+                "Ya existe una categoría con ese nombre.");
+
+        var entidad = _mapper.Map<CategoriaActivo>(dto);
+        entidad.IdCategoria = id;
+        entidad.Nombre = nombre;
+
+        if (!await _repository.UpdateAsync(entidad))
+            return Result<CategoriaActivoDetailDto>.Failure(
+                404, "Not Found", $"La categoría {id} no existe.");
+
+        var actualizada = await _repository.GetByIdAsync(id);
+
+        if (actualizada is null)
+            return Result<CategoriaActivoDetailDto>.Failure(
+                404, "Not Found", $"La categoría {id} no existe.");
+
+        var data = _mapper.Map<CategoriaActivoDetailDto>(actualizada);
+
+        return Result<CategoriaActivoDetailDto>.Success(
+            data, 200, "OK", "Categoría actualizada correctamente.");
+    }
+
+    // DELETE
+    public async Task<Result<int>> DeleteAsync(int id)
+    {
+        var categoria = await _repository.GetByIdAsync(id);
+
+        if (categoria is null)
+            return Result<int>.Failure(
+                404, "Not Found", $"La categoría {id} no existe.");
+
         if (await _repository.TieneVehiculosAsync(id))
-            throw new ConflictException("No se puede eliminar una categoría con vehículos asociados.");
+            return Result<int>.Failure(
+                409, "Conflict",
+                "No se puede eliminar una categoría con vehículos asociados.");
+
         if (!await _repository.DeleteAsync(id))
-            throw new NotFoundException($"La categoría {id} no existe.");
-    }
+            return Result<int>.Failure(
+                404, "Not Found", $"La categoría {id} no existe.");
 
-    private async Task<CategoriaActivoConsulta> ObtenerAsync(int id) =>
-        await _repository.GetByIdAsync(id)
-            ?? throw new NotFoundException($"La categoría {id} no existe.");
-
-    private static void ValidarDatos(CategoriaActivoCreateDto dto)
-    {
-        // Reutiliza las reglas del contrato si el servicio se invoca fuera de MVC.
-        var errores = new List<ValidationResult>();
-        if (!Validator.TryValidateObject(dto, new ValidationContext(dto), errores, true))
-            throw new BusinessValidationException(string.Join(" ", errores.Select(e => e.ErrorMessage)));
+        return Result<int>.Success(
+            id, 200, "OK", "Categoría eliminada correctamente.");
     }
 }

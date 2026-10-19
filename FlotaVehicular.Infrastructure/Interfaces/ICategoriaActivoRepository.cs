@@ -7,7 +7,7 @@ namespace FlotaVehicular.Infrastructure.Interfaces
     public interface ICategoriaActivoRepository
     {
         Task<List<CategoriaActivo>> GetAllAsync();
-
+            
         Task<CategoriaActivo?> GetByIdAsync(int id);
 
         Task<CategoriaActivo> AddAsync(CategoriaActivo categoria);

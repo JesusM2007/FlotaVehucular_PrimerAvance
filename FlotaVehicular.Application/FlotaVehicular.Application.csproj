@@ -1,6 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="Mapster" Version="10.0.13" />
+    <PackageReference Include="Mapster.DependencyInjection" Version="10.0.13" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\FlotaVehicular.Domain\FlotaVehicular.Domain.csproj" />
     <ProjectReference Include="..\FlotaVehicular.Infrastructure\FlotaVehicular.Infrastructure.csproj" />
     <ProjectReference Include="..\FlotaVehicular.Shared\FlotaVehicular.Shared.csproj" />

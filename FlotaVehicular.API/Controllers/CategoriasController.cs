@@ -1,74 +1,84 @@
-using FlotaVehicular.API.Models;
+
 using FlotaVehicular.Application.DTO;
 using FlotaVehicular.Application.Interfaces;
+using FlotaVehicular.Domain.DTO;
+using FlotaVehicular.Domain.DTO.PatternResult;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FlotaVehicular.API.Controllers;
 
 [ApiController]
 [Route("api/categorias")]
-[Produces("application/json")]
-[ProducesResponseType<ApiErrorResponse>(StatusCodes.Status400BadRequest)]
-[ProducesResponseType<ApiErrorResponse>(StatusCodes.Status500InternalServerError)]
 public class CategoriasController : ControllerBase
 {
     private readonly ICategoriaActivoService _service;
-    private readonly ILogger<CategoriasController> _logger;
 
-    public CategoriasController(ICategoriaActivoService service, ILogger<CategoriasController> logger)
+    public CategoriasController(ICategoriaActivoService service)
     {
         _service = service;
-        _logger = logger;
     }
 
+    // GET api/categorias
     [HttpGet]
-    [EndpointSummary("Lista las categorías con la cantidad de vehículos asociados.")]
-    [ProducesResponseType<List<CategoriaActivoListDto>>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<List<CategoriaActivoListDto>>> GetAll() =>
-        Ok(await _service.GetAllAsync());
+    [ProducesResponseType<Result<IEnumerable<CategoriaActivoListDto>>>(200)]
+    public async Task<IActionResult> GetAllAsync()
+    {
+        var result = await _service.GetAllAsync();
 
+        return StatusCode(result.Status, result);
+    }
+
+    // GET api/categorias/1
     [HttpGet("{id:int}", Name = "GetCategoriaById")]
-    [EndpointSummary("Consulta una categoría con sus parámetros y el resumen de vehículos.")]
-    [ProducesResponseType<CategoriaActivoDetailDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ApiErrorResponse>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<CategoriaActivoDetailDto>> GetById(int id) =>
-        Ok(await _service.GetByIdAsync(id));
+    [ProducesResponseType<Result<CategoriaActivoDetailDto>>(200)]
+    [ProducesResponseType<Result<object>>(404)]
+    public async Task<IActionResult> GetByIdAsync(int id)
+    {
+        var result = await _service.GetByIdAsync(id);
 
+        return StatusCode(result.Status, result);
+    }
+
+    // POST api/categorias
     [HttpPost]
-    [EndpointSummary("Registra una categoría con nombre único e identificador automático.")]
-    [ProducesResponseType<CategoriaActivoDetailDto>(StatusCodes.Status201Created)]
-    [ProducesResponseType<ApiErrorResponse>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<CategoriaActivoDetailDto>> Create(CategoriaActivoCreateDto dto)
+    [ProducesResponseType<Result<CategoriaActivoDetailDto>>(201)]
+    [ProducesResponseType<Result<object>>(409)]
+    public async Task<IActionResult> AddAsync(
+        [FromBody] CategoriaActivoCreateDto dto)
     {
-        var creada = await _service.AddAsync(dto);
-        _logger.LogInformation("Categoría {CategoriaId} creada. TraceId: {TraceId}",
-            creada.IdCategoria, HttpContext.TraceIdentifier);
-        return CreatedAtRoute("GetCategoriaById", new { id = creada.IdCategoria }, creada);
+        var result = await _service.AddAsync(dto);
+
+        if (!result.IsSuccess)
+            return StatusCode(result.Status, result);
+
+        return CreatedAtRoute(
+            "GetCategoriaById",
+            new { id = result.Data!.IdCategoria },
+            result);
     }
 
+    // PUT api/categorias/1
     [HttpPut("{id:int}")]
-    [EndpointSummary("Actualiza los datos de una categoría sin modificar sus vehículos.")]
-    [ProducesResponseType<CategoriaActivoDetailDto>(StatusCodes.Status200OK)]
-    [ProducesResponseType<ApiErrorResponse>(StatusCodes.Status404NotFound)]
-    [ProducesResponseType<ApiErrorResponse>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<CategoriaActivoDetailDto>> Update(int id, CategoriaActivoUpdateDto dto)
+    [ProducesResponseType<Result<CategoriaActivoDetailDto>>(200)]
+    [ProducesResponseType<Result<object>>(404)]
+    [ProducesResponseType<Result<object>>(409)]
+    public async Task<IActionResult> UpdateAsync(
+        int id, [FromBody] CategoriaActivoUpdateDto dto)
     {
-        var actualizada = await _service.UpdateAsync(id, dto);
-        _logger.LogInformation("Categoría {CategoriaId} actualizada. TraceId: {TraceId}",
-            id, HttpContext.TraceIdentifier);
-        return Ok(actualizada);
+        var result = await _service.UpdateAsync(id, dto);
+
+        return StatusCode(result.Status, result);
     }
 
+    // DELETE api/categorias/1
     [HttpDelete("{id:int}")]
-    [EndpointSummary("Elimina una categoría únicamente cuando no tiene vehículos asociados.")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType<ApiErrorResponse>(StatusCodes.Status404NotFound)]
-    [ProducesResponseType<ApiErrorResponse>(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Delete(int id)
+    [ProducesResponseType<Result<int>>(200)]
+    [ProducesResponseType<Result<object>>(404)]
+    [ProducesResponseType<Result<object>>(409)]
+    public async Task<IActionResult> DeleteAsync(int id)
     {
-        await _service.DeleteAsync(id);
-        _logger.LogInformation("Categoría {CategoriaId} eliminada. TraceId: {TraceId}",
-            id, HttpContext.TraceIdentifier);
-        return NoContent();
+        var result = await _service.DeleteAsync(id);
+
+        return StatusCode(result.Status, result);
     }
 }
