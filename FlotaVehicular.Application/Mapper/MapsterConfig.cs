@@ -190,6 +190,21 @@ namespace FlotaVehicular.Application.Mapper
                         dest => dest.Categoria,
                         dest => dest.Ordenes,
                         dest => dest.HistorialEstados);
+
+
+            // PROVEEDOR
+
+            TypeAdapterConfig<ProveedorDto, Proveedor>
+                .NewConfig()
+                .Ignore(dest => dest.IdProveedor)
+                .Ignore(dest => dest.Activo)
+                .Ignore(dest => dest.RepuestoProveedores);
+
+            TypeAdapterConfig<ProveedorUpdateDto, Proveedor>
+                .NewConfig()
+                .Ignore(dest => dest.IdProveedor)
+                .Ignore(dest => dest.RepuestoProveedores);
+
         }
     }
 }

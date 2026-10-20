@@ -9,12 +9,12 @@ namespace FlotaVehicular.Infrastructure.Interfaces
     public interface  IProveedorRepository
     {
         //Async es para q se ejecute de forma asincrona
-        //IEnumerable solo deja reccorer o leer
-        Task<IEnumerable<Proveedor>> GetAllAsync();
+        Task<List<Proveedor>> GetAllAsync();
         // El ? significa que puede devolver null si no existe
         Task<Proveedor?> GetByIdAsync(int id);
-        Task<Proveedor?> AddAsync(Proveedor proveedor);
-        void Update(Proveedor proveedor);
-        void Delete(int id);
+        Task AddAsync(Proveedor proveedor);
+        Task UpdateAsync(Proveedor proveedor);
+        Task DeleteAsync(int id);
+        Task<bool> TieneRepuestosAsync(int id);
     }
 }

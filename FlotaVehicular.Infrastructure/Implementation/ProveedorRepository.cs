@@ -7,11 +7,10 @@ using System.Collections.Generic;
 using System.Text;
 
 
-namespace FlotaVehicular.Infrastructure.Implementation
-{
+namespace FlotaVehicular.Infrastructure.Implementation;
+
     public class ProveedorRepository : IProveedorRepository
     {
-        //conexion con db
         private readonly AppDbContext _context;
 
         public ProveedorRepository(AppDbContext context)
@@ -19,36 +18,48 @@ namespace FlotaVehicular.Infrastructure.Implementation
             _context = context;
         }
 
-        //Create
-        public async Task<Proveedor?> AddAsync(Proveedor proveedor)
+        public Task<List<Proveedor>> GetAllAsync()
         {
+            return _context.Proveedor
+                .AsNoTracking()
+                .OrderBy(p => p.IdProveedor)
+                .ToListAsync();
+        }
+
+        public Task<Proveedor?> GetByIdAsync(int id)
+        {
+            return _context.Proveedor
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.IdProveedor == id);
+        }
+
+        public async Task AddAsync(Proveedor proveedor)
+        {
+            var ultimoId = await _context.Proveedor
+                .MaxAsync(p => (int?)p.IdProveedor) ?? 0;
+
+            proveedor.IdProveedor = ultimoId + 1;
+
             _context.Proveedor.Add(proveedor);
             await _context.SaveChangesAsync();
-            return proveedor;
         }
 
-        //obtener proveedores
-        public async Task<IEnumerable<Proveedor>> GetAllAsync()
-        {
-            return await _context.Proveedor.ToListAsync();
-        }
-
-        //obtener por id
-        public async Task <Proveedor?> GetByIdAsync(int id)
-        {
-            return await _context.Proveedor.AsNoTracking().FirstOrDefaultAsync(p => p.IdProveedor == id);
-        }
-
-        public void Update (Proveedor proveedor)
+        public async Task UpdateAsync(Proveedor proveedor)
         {
             _context.Proveedor.Update(proveedor);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
         }
 
-        public void Delete(int id)
+        public async Task DeleteAsync(int id)
         {
-            _context.Proveedor.Where(p => p.IdProveedor == id).ExecuteDelete();
+            await _context.Proveedor
+                .Where(p => p.IdProveedor == id)
+                .ExecuteDeleteAsync();
         }
 
+        public Task<bool> TieneRepuestosAsync(int id)
+        {
+            return _context.RepuestoProveedor
+                .AnyAsync(rp => rp.IdProveedor == id);
+        }
     }
-}

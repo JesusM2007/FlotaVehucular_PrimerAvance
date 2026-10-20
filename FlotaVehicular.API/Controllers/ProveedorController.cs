@@ -1,13 +1,14 @@
 ﻿using FlotaVehicular.Application.Interfaces;
+using FlotaVehicular.Domain.DTO;
 using FlotaVehicular.Domain.Entities;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FlotaVehicular.API.Controllers
 {
 
-    [Route("api/[controller]")]
     [ApiController]
-    public class ProveedorController : Controller
+    [Route("api/[controller]")]
+    public class ProveedorController : ControllerBase
     {
         private readonly IProveedorService _service;
 
@@ -16,66 +17,41 @@ namespace FlotaVehicular.API.Controllers
             _service = service;
         }
 
-        //get all
         [HttpGet]
         public async Task<IActionResult> GetAllAsync()
         {
-            var response = await _service.GetAllAsync();
-
-            return Ok(response);
+            var result = await _service.GetAllAsync();
+            return StatusCode(result.Status, result);
         }
 
-        //get by id
-        [HttpGet("{id}")]
+        [HttpGet("{id:int}")]
         public async Task<IActionResult> GetByIdAsync(int id)
         {
-            var response = await _service.GetByIdAsync(id);
-
-            if (response == null)
-            {
-                return NotFound("Proveedor no encontrado");
-            }
-            return Ok(response);
+            var result = await _service.GetByIdAsync(id);
+            return StatusCode(result.Status, result);
         }
 
-        //post
         [HttpPost]
-        public async Task<IActionResult> AddAsync([FromBody] Proveedor proveedor)
+        public async Task<IActionResult> AddAsync(
+            [FromBody] ProveedorDto dto)
         {
-            var response = await _service.AddAsync(proveedor);
-            return Ok(response);
+            var result = await _service.AddAsync(dto);
+            return StatusCode(result.Status, result);
         }
 
-        //put
-        [HttpPut("{id}")]
-        public async Task<IActionResult> Update([FromRoute] int id, [FromBody] Proveedor proveedor)
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> UpdateAsync(
+            int id, [FromBody] ProveedorUpdateDto dto)
         {
-            var response = await _service.GetByIdAsync(id);
-            
-            if(response == null)
-            {
-                return NotFound("Proveedor no encontrado");
-            }
-
-            proveedor.IdProveedor = id;
-
-            _service.Update(proveedor);
-            return Ok();
+            var result = await _service.UpdateAsync(id, dto);
+            return StatusCode(result.Status, result);
         }
 
-        //delete
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DeleteAsync(int id)
         {
-            var response = await _service.GetByIdAsync(id);
-            if(response == null)
-            {
-                return NotFound("Proveedor no encontrado");
-            }
-
-            _service.Delete(id);
-
-            return Ok();
+            var result = await _service.DeleteAsync(id);
+            return StatusCode(result.Status, result);
         }
     }
 }
