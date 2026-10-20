@@ -3,6 +3,8 @@ using FlotaVehicular.Application.Interfaces;
 using FlotaVehicular.Infrastructure.Data;
 using FlotaVehicular.Infrastructure.Implementation;
 using FlotaVehicular.Infrastructure.Interfaces;
+using FlotaVehicular.Domain.DTO.PatternResult;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using FlotaVehicular.Application.Mapper;
 using Scalar.AspNetCore;
@@ -14,7 +16,32 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var errors = context.ModelState
+                .Where(entry => entry.Value!.Errors.Count > 0)
+                .ToDictionary(
+                    entry => entry.Key,
+                    entry => entry.Value!.Errors
+                        .Select(error => error.ErrorMessage)
+                        .ToArray());
+
+            var result = Result<Dictionary<string, string[]>>
+                .Failure(
+                    400,
+                    "Bad Request",
+                    "Uno o más datos no son válidos.");
+
+            result.Data = errors;
+
+            return new BadRequestObjectResult(result);
+        };
+    });
+
 
 MapsterConfig.RegisterMaps();
 

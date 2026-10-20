@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text;
 using System.Text.Json.Serialization;
 
-namespace FlotaVehicular.Application.DTO
+namespace FlotaVehicular.Domain.DTO
 {
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
     public class CategoriaActivoCreateDto

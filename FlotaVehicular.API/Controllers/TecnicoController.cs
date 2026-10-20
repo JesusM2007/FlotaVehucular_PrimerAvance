@@ -1,5 +1,4 @@
-﻿using FlotaVehicular.API.Models;
-using FlotaVehicular.Application.DTO;
+﻿using FlotaVehicular.Domain.DTO;
 using FlotaVehicular.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 

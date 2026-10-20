@@ -1,10 +1,9 @@
-using FlotaVehicular.Application.DTO;
+using FlotaVehicular.Domain.DTO;
 using FlotaVehicular.Application.Interfaces;
 using FlotaVehicular.Application.Mapper;
 using FlotaVehicular.Domain.DTO.PatternResult;
 using FlotaVehicular.Domain.Entities;
 using FlotaVehicular.Domain.Exceptions;
-using FlotaVehicular.Domain.Queries;
 using FlotaVehicular.Infrastructure.Interfaces;
 using MapsterMapper;
 using Microsoft.Extensions.Logging;
