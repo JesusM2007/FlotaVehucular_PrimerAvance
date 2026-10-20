@@ -120,7 +120,76 @@ namespace FlotaVehicular.Application.Mapper
                 .Ignore(dest => dest.IdTecnico)
                 .Ignore(dest => dest.TecnicoEspecialidades)
                 .Ignore(dest => dest.Asignaciones);
+            // VEHICULO - DTO LISTA
+            TypeAdapterConfig<Vehiculo, VehiculoListDto>
+                .NewConfig()
+                .Map(dest => dest.NombreCategoria,
+                     src => src.Categoria.Nombre)
+                .Map(dest => dest.AntiguedadAnios,
+                     src => DateTime.Today.Year - src.Anio)
+                .Map(dest => dest.CantidadOrdenes,
+                     src => src.Ordenes.Count)
+                .Map(dest => dest.ImagenUrl,
+                     src => string.IsNullOrEmpty(src.Imagen)
+                         ? null
+                         : "/imagenes/vehiculos/" + src.Imagen);
 
+            // VEHICULO - DTO DETALLE
+            TypeAdapterConfig<Vehiculo, VehiculoDetailDto>
+                .NewConfig()
+                .Map(dest => dest.NombreCategoria,
+                     src => src.Categoria.Nombre)
+                .Map(dest => dest.AntiguedadAnios,
+                     src => DateTime.Today.Year - src.Anio)
+                .Map(dest => dest.CantidadOrdenes,
+                     src => src.Ordenes.Count)
+                .Map(dest => dest.ImagenUrl,
+                     src => string.IsNullOrEmpty(src.Imagen)
+                         ? null
+                         : "/imagenes/vehiculos/" + src.Imagen)
+                .Map(dest => dest.Categoria,
+                     src => new VehiculoCategoriaDto
+                     {
+                         IdCategoria = src.Categoria.IdCategoria,
+                         Nombre = src.Categoria.Nombre,
+                         IntervaloKm = src.Categoria.IntervaloKm,
+                         IntervaloDias = src.Categoria.IntervaloDias
+                     })
+                .Map(dest => dest.Ordenes,
+                     src => src.Ordenes
+                         .OrderBy(o => o.FechaSolicitud)
+                         .Select(o => new VehiculoOrdenDto(
+                             o.IdOrden,
+                             o.NumeroOrden,
+                             o.FechaSolicitud,
+                             o.TipoMantenimiento,
+                             o.Prioridad,
+                             o.EstadoActual))
+                         .ToList());
+
+            // DTO CREATE - ENTIDAD
+            TypeAdapterConfig<VehiculoCreateDto, Vehiculo>
+                .NewConfig()
+                .Ignore(dest => dest.IdVehiculo,
+                        dest => dest.Estado,
+                        dest => dest.Activo,
+                        dest => dest.Imagen,
+                        dest => dest.RowVersion,
+                        dest => dest.Categoria,
+                        dest => dest.Ordenes,
+                        dest => dest.HistorialEstados);
+
+            // DTO UPDATE - ENTIDAD
+            TypeAdapterConfig<VehiculoUpdateDto, Vehiculo>
+                .NewConfig()
+                .Ignore(dest => dest.IdVehiculo,
+                        dest => dest.Estado,
+                        dest => dest.Activo,
+                        dest => dest.Imagen,
+                        dest => dest.RowVersion,
+                        dest => dest.Categoria,
+                        dest => dest.Ordenes,
+                        dest => dest.HistorialEstados);
         }
     }
 }

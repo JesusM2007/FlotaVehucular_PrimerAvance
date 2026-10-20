@@ -34,6 +34,8 @@ builder.Services.AddScoped<ICategoriaActivoService, CategoriaActivoService>();
 //vehiculo
 builder.Services.AddScoped<IVehiculoRepository, VehiculoRepository>();
 builder.Services.AddScoped<IVehiculoService, VehiculoService>();
+
+//vehiculo image storage
 var imageRoot = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "vehiculos");
 builder.Services.AddSingleton<IVehiculoImageStorage>(new VehiculoImageStorage(imageRoot));
 

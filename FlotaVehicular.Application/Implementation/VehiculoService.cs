@@ -1,133 +1,310 @@
-using System.ComponentModel.DataAnnotations;
 using FlotaVehicular.Application.DTO;
 using FlotaVehicular.Application.Interfaces;
 using FlotaVehicular.Application.Mapper;
+using FlotaVehicular.Domain.DTO.PatternResult;
 using FlotaVehicular.Domain.Entities;
 using FlotaVehicular.Domain.Exceptions;
 using FlotaVehicular.Domain.Queries;
 using FlotaVehicular.Infrastructure.Interfaces;
+using MapsterMapper;
 using Microsoft.Extensions.Logging;
+using System.ComponentModel.DataAnnotations;
 namespace FlotaVehicular.Application.Implementation;
 
-public class VehiculoService(IVehiculoRepository repository, IVehiculoImageStorage images,
-    ILogger<VehiculoService> logger) : IVehiculoService
+public class VehiculoService : IVehiculoService
 {
     public const int MaxImageBytes = 5 * 1024 * 1024;
 
-    public async Task<List<VehiculoListDto>> GetAllAsync(VehiculoFiltroDto filtro)
-    {
-        Validate(filtro);
-        return (await repository.GetAllAsync(filtro.IdCategoria, filtro.Estado)).Select(VehiculoMapper.ToList).ToList();
-    }
-    public async Task<VehiculoDetailDto> GetByIdAsync(int id) => VehiculoMapper.ToDetail(await Find(id));
+    private readonly IVehiculoRepository _repository;
+    private readonly IVehiculoImageStorage _images;
+    private readonly IMapper _mapper;
+    private readonly ILogger<VehiculoService> _logger;
 
-    public async Task<VehiculoDetailDto> AddAsync(VehiculoCreateDto dto)
+    public VehiculoService(
+        IVehiculoRepository repository,
+        IVehiculoImageStorage images,
+        IMapper mapper,
+        ILogger<VehiculoService> logger)
     {
-        Validate(dto);
-        await ValidateReferences(dto);
-        var vehicle = new Vehiculo { Estado = "Operativo", Activo = true };
-        VehiculoMapper.Apply(dto, vehicle);
-        await repository.AddAsync(vehicle);
-        return await GetByIdAsync(vehicle.IdVehiculo);
+        _repository = repository;
+        _images = images;
+        _mapper = mapper;
+        _logger = logger;
     }
 
-    public async Task<VehiculoDetailDto> UpdateAsync(int id, VehiculoUpdateDto dto)
+
+    public async Task<Result<IEnumerable<VehiculoListDto>>> GetAllAsync(
+        VehiculoFiltroDto filtro)
     {
-        var current = (await Find(id)).Vehiculo;
-        EnsureActive(current);
-        Validate(dto);
-        if (dto.KilometrajeActual < current.KilometrajeActual)
-            throw new BusinessValidationException("El kilometraje actual no puede disminuir.");
-        await ValidateReferences(dto, id);
-        VehiculoMapper.Apply(dto, current);
-        await repository.UpdateAsync(current);
+        var vehiculos = await _repository.GetAllAsync(
+            filtro.IdCategoria, filtro.Estado);
+
+        var data = _mapper.Map<IEnumerable<VehiculoListDto>>(
+            vehiculos);
+
+        return Result<IEnumerable<VehiculoListDto>>.Success(data);
+    }
+
+
+    public async Task<Result<VehiculoDetailDto>> GetByIdAsync(int id)
+    {
+        var vehiculo = await _repository.GetByIdAsync(id);
+
+        if (vehiculo is null)
+            return Result<VehiculoDetailDto>.Failure(
+                404, "Not Found", $"El vehículo {id} no existe.");
+
+        var data = _mapper.Map<VehiculoDetailDto>(vehiculo);
+
+        return Result<VehiculoDetailDto>.Success(data);
+    }
+
+
+    public async Task<Result<VehiculoDetailDto>> AddAsync(
+        VehiculoCreateDto dto)
+    {
+        if (!await _repository.CategoriaExisteAsync(dto.IdCategoria))
+            return Result<VehiculoDetailDto>.Failure(
+                400, "Bad Request",
+                "La categoría indicada no existe.");
+
+        string codigo = dto.Codigo.Trim().ToUpperInvariant();
+        string placa = dto.Placa.Trim().ToUpperInvariant();
+
+        if (await _repository.CodigoExisteAsync(codigo))
+            return Result<VehiculoDetailDto>.Failure(
+                409, "Conflict",
+                "Ya existe un vehículo con ese código.");
+
+        if (await _repository.PlacaExisteAsync(placa))
+            return Result<VehiculoDetailDto>.Failure(
+                409, "Conflict",
+                "Ya existe un vehículo con esa placa.");
+
+        var vehiculo = _mapper.Map<Vehiculo>(dto);
+
+        vehiculo.Codigo = codigo;
+        vehiculo.Placa = placa;
+        vehiculo.Estado = "Operativo";
+        vehiculo.Activo = true;
+
+        await _repository.AddAsync(vehiculo);
+
+        var creado = await _repository.GetByIdAsync(
+            vehiculo.IdVehiculo);
+
+        if (creado is null)
+            return Result<VehiculoDetailDto>.Failure(
+                500, "Internal Server Error",
+                "No se pudo consultar el vehículo creado.");
+
+        var data = _mapper.Map<VehiculoDetailDto>(creado);
+
+        return Result<VehiculoDetailDto>.Success(
+            data, 201, "Created",
+            "Vehículo registrado correctamente.");
+    }
+
+    public async Task<Result<VehiculoDetailDto>> UpdateAsync(
+        int id, VehiculoUpdateDto dto)
+    {
+        var actual = await _repository.GetByIdAsync(id);
+
+        if (actual is null)
+            return Result<VehiculoDetailDto>.Failure(
+                404, "Not Found", $"El vehículo {id} no existe.");
+
+        if (!actual.Activo || actual.Estado == "Dado de Baja")
+            return Result<VehiculoDetailDto>.Failure(
+                409, "Conflict",
+                "No se puede modificar un vehículo dado de baja.");
+
+        if (dto.KilometrajeActual < actual.KilometrajeActual)
+            return Result<VehiculoDetailDto>.Failure(
+                400, "Bad Request",
+                "El kilometraje actual no puede disminuir.");
+
+        if (!await _repository.CategoriaExisteAsync(dto.IdCategoria))
+            return Result<VehiculoDetailDto>.Failure(
+                400, "Bad Request",
+                "La categoría indicada no existe.");
+
+        string codigo = dto.Codigo.Trim().ToUpperInvariant();
+        string placa = dto.Placa.Trim().ToUpperInvariant();
+
+        if (await _repository.CodigoExisteAsync(codigo, id))
+            return Result<VehiculoDetailDto>.Failure(
+                409, "Conflict",
+                "Ya existe un vehículo con ese código.");
+
+        if (await _repository.PlacaExisteAsync(placa, id))
+            return Result<VehiculoDetailDto>.Failure(
+                409, "Conflict",
+                "Ya existe un vehículo con esa placa.");
+
+        // Actualiza los datos permitidos sobre la entidad existente
+        _mapper.Map<VehiculoUpdateDto, Vehiculo>(dto, actual);
+
+        actual.Codigo = codigo;
+        actual.Placa = placa;
+
+        await _repository.UpdateAsync(actual);
+
         return await GetByIdAsync(id);
     }
 
-    public async Task DeleteAsync(int id)
+    public async Task<Result<int>> DeleteAsync(int id)
     {
-        var current = await Find(id);
-        if (current.CantidadOrdenes != 0)
-            throw new ConflictException("No se puede dar de baja un vehículo con órdenes asociadas.");
-        if (!await repository.TryDeactivateAsync(id, current.Vehiculo.RowVersion))
-            throw new ConflictException("El vehículo cambió o tiene órdenes asociadas. Consulte sus datos nuevamente.");
+        var vehiculo = await _repository.GetByIdAsync(id);
+
+        if (vehiculo is null)
+            return Result<int>.Failure(
+                404, "Not Found", $"El vehículo {id} no existe.");
+
+        if (!vehiculo.Activo)
+            return Result<int>.Failure(
+                409, "Conflict",
+                "El vehículo ya está dado de baja.");
+
+        bool eliminado = await _repository.TryDeactivateAsync(
+            id, vehiculo.RowVersion);
+
+        if (!eliminado)
+            return Result<int>.Failure(
+                409, "Conflict",
+                "El vehículo tiene órdenes abiertas o fue modificado.");
+
+        return Result<int>.Success(
+            id, 200, "OK",
+            "Vehículo dado de baja correctamente.");
     }
 
-    public async Task<VehiculoDetailDto> ChangeStateAsync(int id, VehiculoEstadoDto dto)
+    public async Task<Result<VehiculoDetailDto>> ChangeStateAsync(
+        int id, VehiculoEstadoDto dto)
     {
-        var current = (await Find(id)).Vehiculo;
-        Validate(dto);
-        EnsureActive(current);
-        if (!await repository.TryChangeStateAsync(id, current.RowVersion, dto.Estado))
-            throw new ConflictException("El vehículo tiene órdenes abiertas o fue modificado por otra solicitud.");
+        var vehiculo = await _repository.GetByIdAsync(id);
+
+        if (vehiculo is null)
+            return Result<VehiculoDetailDto>.Failure(
+                404, "Not Found", $"El vehículo {id} no existe.");
+
+        if (!vehiculo.Activo)
+            return Result<VehiculoDetailDto>.Failure(
+                409, "Conflict",
+                "El vehículo está dado de baja.");
+
+        if (dto.Estado != "Fuera de Servicio" &&
+            dto.Estado != "Dado de Baja")
+            return Result<VehiculoDetailDto>.Failure(
+                400, "Bad Request",
+                "El estado administrativo no es válido.");
+
+        bool actualizado = await _repository.TryChangeStateAsync(
+            id, vehiculo.RowVersion, dto.Estado);
+
+        if (!actualizado)
+            return Result<VehiculoDetailDto>.Failure(
+                409, "Conflict",
+                "El vehículo tiene órdenes abiertas o fue modificado.");
+
         return await GetByIdAsync(id);
     }
 
-    public async Task<VehiculoDetailDto> UploadImageAsync(int id, Stream content, string fileName)
+    // IMAGEN DEL VEHICULO
+    public async Task<Result<VehiculoDetailDto>> UploadImageAsync(
+        int id, Stream content, string fileName)
     {
-        var current = (await Find(id)).Vehiculo;
-        EnsureActive(current);
-        string extension = Path.GetExtension(fileName).ToLowerInvariant();
+        var vehiculo = await _repository.GetByIdAsync(id);
+
+        if (vehiculo is null)
+            return Result<VehiculoDetailDto>.Failure(
+                404, "Not Found", $"El vehículo {id} no existe.");
+
+        if (!vehiculo.Activo)
+            return Result<VehiculoDetailDto>.Failure(
+                409, "Conflict",
+                "No se puede modificar un vehículo dado de baja.");
+
+        string extension =
+            Path.GetExtension(fileName).ToLowerInvariant();
+
         if (extension is not (".png" or ".jpg" or ".jpeg"))
-            throw new BusinessValidationException("Solo se permiten imágenes PNG o JPEG.");
+            return Result<VehiculoDetailDto>.Failure(
+                400, "Bad Request",
+                "Solo se permiten imágenes PNG o JPEG.");
+
         using var buffer = new MemoryStream();
         byte[] chunk = new byte[81920];
         int read;
+
         while ((read = await content.ReadAsync(chunk)) > 0)
         {
             if (buffer.Length + read > MaxImageBytes)
-                throw new BusinessValidationException("La imagen no puede superar 5 MB.");
+                return Result<VehiculoDetailDto>.Failure(
+                    400, "Bad Request",
+                    "La imagen no puede superar 5 MB.");
+
             await buffer.WriteAsync(chunk.AsMemory(0, read));
         }
+
         byte[] bytes = buffer.ToArray();
-        bool png = bytes.Length >= 45 && bytes.AsSpan(0, 8).SequenceEqual(new byte[] {137,80,78,71,13,10,26,10}) &&
+
+        bool png = bytes.Length >= 45 &&
+            bytes.AsSpan(0, 8).SequenceEqual(
+                new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }) &&
             bytes.AsSpan(12, 4).SequenceEqual("IHDR"u8) &&
-            bytes.AsSpan(bytes.Length - 12).SequenceEqual(new byte[] {0,0,0,0,73,69,78,68,174,66,96,130});
-        bool jpeg = bytes.Length >= 20 && bytes[0] == 255 && bytes[1] == 216 && bytes[2] == 255 && bytes[^2] == 255 && bytes[^1] == 217;
-        if ((extension == ".png" && !png) || (extension != ".png" && !jpeg))
-            throw new BusinessValidationException("El contenido del archivo no corresponde a una imagen PNG o JPEG válida.");
+            bytes.AsSpan(bytes.Length - 12).SequenceEqual(
+                new byte[] { 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130 });
+
+        bool jpeg = bytes.Length >= 20 &&
+            bytes[0] == 255 &&
+            bytes[1] == 216 &&
+            bytes[2] == 255 &&
+            bytes[^2] == 255 &&
+            bytes[^1] == 217;
+
+        if ((extension == ".png" && !png) ||
+            (extension != ".png" && !jpeg))
+            return Result<VehiculoDetailDto>.Failure(
+                400, "Bad Request",
+                "El contenido no corresponde a una imagen válida.");
+
         buffer.Position = 0;
-        string saved = await images.SaveAsync(buffer, extension);
-        string? previous = current.Imagen;
+
+        string nuevaImagen =
+            await _images.SaveAsync(buffer, extension);
+
+        string? anterior = vehiculo.Imagen;
+
         try
         {
-            current.Imagen = saved;
-            await repository.UpdateAsync(current);
+            vehiculo.Imagen = nuevaImagen;
+            await _repository.UpdateAsync(vehiculo);
         }
         catch
         {
-            await Cleanup(saved, id);
+            await BorrarImagenAsync(nuevaImagen, id);
             throw;
         }
-        if (!string.IsNullOrEmpty(previous)) await Cleanup(previous, id);
+
+        if (!string.IsNullOrEmpty(anterior))
+            await BorrarImagenAsync(anterior, id);
+
         return await GetByIdAsync(id);
     }
 
-    private async Task Cleanup(string name, int id)
+    private async Task BorrarImagenAsync(string nombre, int id)
     {
-        try { await images.DeleteAsync(name); }
-        catch (Exception ex) { logger.LogWarning(ex, "No se pudo limpiar imagen del vehículo {VehiculoId}.", id); }
-    }
-    private async Task<VehiculoConsulta> Find(int id) =>
-        await repository.GetByIdAsync(id) ?? throw new NotFoundException($"El vehículo {id} no existe.");
-    private async Task ValidateReferences(VehiculoCreateDto dto, int? id = null)
-    {
-        if (!await repository.CategoriaExisteAsync(dto.IdCategoria))
-            throw new BusinessValidationException("La categoría indicada no existe.");
-        if (await repository.CodigoExisteAsync(dto.Codigo.Trim().ToUpperInvariant(), id))
-            throw new ConflictException("Ya existe un vehículo con ese código.");
-        if (await repository.PlacaExisteAsync(dto.Placa.Trim().ToUpperInvariant(), id))
-            throw new ConflictException("Ya existe un vehículo con esa placa.");
-    }
-    private static void EnsureActive(Vehiculo v)
-    {
-        if (!v.Activo || v.Estado == "Dado de Baja")
-            throw new ConflictException("No se puede modificar un vehículo dado de baja.");
-    }
-    private static void Validate(object dto)
-    {
-        var errors = new List<ValidationResult>();
-        if (!Validator.TryValidateObject(dto, new ValidationContext(dto), errors, true))
-            throw new BusinessValidationException(string.Join(" ", errors.Select(e => e.ErrorMessage)));
+        try
+        {
+            await _images.DeleteAsync(nombre);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(
+                ex,
+                "No se pudo eliminar la imagen del vehículo {VehiculoId}.",
+                id);
+        }
     }
 }

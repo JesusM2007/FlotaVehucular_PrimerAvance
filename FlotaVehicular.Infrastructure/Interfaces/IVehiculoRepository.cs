@@ -4,8 +4,8 @@ namespace FlotaVehicular.Infrastructure.Interfaces;
 
 public interface IVehiculoRepository
 {
-    Task<List<VehiculoConsulta>> GetAllAsync(int? idCategoria, string? estado);
-    Task<VehiculoConsulta?> GetByIdAsync(int id);
+    Task<List<Vehiculo>> GetAllAsync(int? idCategoria, string? estado);
+    Task<Vehiculo?> GetByIdAsync(int id);
     Task<Vehiculo> AddAsync(Vehiculo vehiculo);
     Task UpdateAsync(Vehiculo vehiculo);
     Task<bool> CategoriaExisteAsync(int id);
