@@ -1,13 +1,14 @@
 ﻿using FlotaVehicular.Application.Interfaces;
+using FlotaVehicular.Domain.DTO;
 using FlotaVehicular.Domain.Entities;
 
 using Microsoft.AspNetCore.Mvc;
 
-namespace FlotaVehicular.API.Controllers
-{
-    [Route("api/[controller]")]
+namespace FlotaVehicular.API.Controllers;
+
     [ApiController]
-    public class RepuestoController : Controller
+    [Route("api/[controller]")]
+    public class RepuestoController : ControllerBase
     {
         private readonly IRepuestoService _service;
 
@@ -16,59 +17,51 @@ namespace FlotaVehicular.API.Controllers
             _service = service;
         }
 
-        //get all
+        // GET ALL
         [HttpGet]
-        public async Task<IActionResult> GetAllAsync()
+        public async Task<IActionResult> GetAllAsync(
+            [FromQuery] bool soloStockBajo = false)
         {
-            var response = await _service.GetAllAsync();
-            return Ok(response);
+            var result = await _service.GetAllAsync(soloStockBajo);
+
+            return StatusCode(result.Status, result);
         }
 
-        //getbyid
-        [HttpGet("{id}")]
+        // GET BY ID
+        [HttpGet("{id:int}")]
         public async Task<IActionResult> GetByIdAsync(int id)
         {
-            var response = await _service.GetByIdAsync(id);
-            if(response == null)
-            {
-                return NotFound("Repuesto no encontrado");
-            }
-            return Ok(response);
+            var result = await _service.GetByIdAsync(id);
+
+            return StatusCode(result.Status, result);
         }
 
-        //post
+        // CREATE
         [HttpPost]
-        public async Task<IActionResult> AddAsync([FromBody] Repuesto repuesto)
+        public async Task<IActionResult> AddAsync(
+            [FromBody] RepuestoDto dto)
         {
-            var response = await _service.AddAsync(repuesto);
-            return Ok(response);
+            var result = await _service.AddAsync(dto);
+
+            return StatusCode(result.Status, result);
         }
 
-        //put
-        [HttpPut("{id}")]
-        public async Task<IActionResult> Update([FromRoute] int id, [FromBody] Repuesto repuesto)
+        // UPDATE
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> UpdateAsync(
+            int id, [FromBody] RepuestoUpdateDto dto)
         {
-            var response = await _service.GetByIdAsync(id);
-            if(response == null)
-            {
-                return NotFound("Repuesto no encontrado");
-            }
-            repuesto.IdRepuesto = id;
-            _service.Update(repuesto);
-            return Ok();
+            var result = await _service.UpdateAsync(id, dto);
+
+            return StatusCode(result.Status, result);
         }
 
-        //delete
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        // DELETE
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DeleteAsync(int id)
         {
-            var response = await _service.GetByIdAsync(id);
-            if( response == null)
-            {
-                return NotFound("Repuesto no encontrado");
-            }
-            _service.Delete(id);
-            return Ok();
+            var result = await _service.DeleteAsync(id);
+
+            return StatusCode(result.Status, result);
         }
     }
-}

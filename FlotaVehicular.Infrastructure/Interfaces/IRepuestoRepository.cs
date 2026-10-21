@@ -7,10 +7,13 @@ namespace FlotaVehicular.Infrastructure.Interfaces
 {
     public interface IRepuestoRepository
     {
-        Task<IEnumerable<Repuesto>> GetAllAsync();
+        Task<List<Repuesto>> GetAllAsync(bool soloStockBajo = false);
         Task<Repuesto?> GetByIdAsync(int id);
-        Task<Repuesto?> AddAsync(Repuesto repuesto);
-        void Update(Repuesto repuesto);
-        void Delete(int id);
+        Task<Repuesto?> GetForUpdateAsync(int id);
+        Task<bool> ExisteCodigoAsync(string codigo, int? excluirId = null);
+        Task<List<int>> GetProveedoresActivosAsync(IEnumerable<int> ids);
+        Task AddAsync(Repuesto repuesto);
+        void RemoveLinks(IEnumerable<RepuestoProveedor> links);
+        Task SaveChangesAsync();
     }
 }

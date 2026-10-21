@@ -205,6 +205,44 @@ namespace FlotaVehicular.Application.Mapper
                 .Ignore(dest => dest.IdProveedor)
                 .Ignore(dest => dest.RepuestoProveedores);
 
+
+            // REPUESTO - LIST DTO
+            TypeAdapterConfig<Repuesto, RepuestoListDto>
+                .NewConfig()
+                .Map(dest => dest.StockBajo,
+                     src => src.StockActual < src.StockMinimo);
+
+            // REPUESTO PROVEEDOR - DTO
+            TypeAdapterConfig<RepuestoProveedor, OfertaProveedorListDto>
+                .NewConfig()
+                .Map(dest => dest.NombreProveedor,
+                     src => src.Proveedor.Nombre);
+
+            // REPUESTO - DETAIL DTO
+            TypeAdapterConfig<Repuesto, RepuestoDetailDto>
+                .NewConfig()
+                .Map(dest => dest.StockBajo,
+                     src => src.StockActual < src.StockMinimo)
+                .Map(dest => dest.Proveedores,
+                     src => src.RepuestoProveedores);
+
+            // CREATE DTO - REPUESTO
+            TypeAdapterConfig<RepuestoDto, Repuesto>
+                .NewConfig()
+                .Ignore(dest => dest.IdRepuesto,
+                        dest => dest.Activo,
+                        dest => dest.RepuestoProveedores,
+                        dest => dest.Detalles);
+
+            // UPDATE DTO - REPUESTO
+            TypeAdapterConfig<RepuestoUpdateDto, Repuesto>
+                .NewConfig()
+                .Ignore(dest => dest.IdRepuesto,
+                        dest => dest.Activo,
+                        dest => dest.RepuestoProveedores,
+                        dest => dest.Detalles);
+
+
         }
     }
 }
