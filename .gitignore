@@ -363,3 +363,6 @@ MigrationBackup/
 FodyWeavers.xsd
 # Imágenes cargadas en ejecución
 FlotaVehicular.API/App_Data/
+
+# Logs generados por Serilog
+**/logs/

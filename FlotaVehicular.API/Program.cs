@@ -1,3 +1,4 @@
+using FlotaVehicular.API.Handlers;
 using FlotaVehicular.Application.Implementation;
 using FlotaVehicular.Application.Interfaces;
 using FlotaVehicular.Infrastructure.Data;
@@ -11,12 +12,34 @@ using Scalar.AspNetCore;
 using Microsoft.Extensions.FileProviders;
 using Mapster;
 using MapsterMapper;
+using Serilog;
+using Serilog.Events;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// SERILOG
+builder.Services.AddSerilog((services, logConfig) => logConfig
+    .MinimumLevel.Information()
+    .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+    .MinimumLevel.Override(
+        "Microsoft.Hosting.Lifetime",
+        LogEventLevel.Information)
+    .MinimumLevel.Override(
+        "Microsoft.EntityFrameworkCore.Database.Command",
+        builder.Environment.IsDevelopment()
+            ? LogEventLevel.Information
+            : LogEventLevel.Warning)
+    .Enrich.FromLogContext()
+    .WriteTo.Console()
+    .WriteTo.File(
+        path: "logs/serilog-.txt",
+        rollingInterval: RollingInterval.Day,
+        retainedFileCountLimit: 14,
+        fileSizeLimitBytes: 10_485_760,
+        rollOnFileSizeLimit: true,
+        shared: true));
+
 // Add services to the container.
-
-
 builder.Services.AddControllers()
     .ConfigureApiBehaviorOptions(options =>
     {
@@ -41,6 +64,10 @@ builder.Services.AddControllers()
             return new BadRequestObjectResult(result);
         };
     });
+
+// MANEJO GLOBAL DE ERRORES
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 
 MapsterConfig.RegisterMaps();
@@ -67,12 +94,12 @@ var imageRoot = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "v
 builder.Services.AddSingleton<IVehiculoImageStorage>(new VehiculoImageStorage(imageRoot));
 
 //proveedor
-builder.Services.AddTransient<IProveedorRepository, ProveedorRepository>();
-builder.Services.AddTransient<IProveedorService, ProveedorService>();
+builder.Services.AddScoped<IProveedorRepository, ProveedorRepository>();
+builder.Services.AddScoped<IProveedorService, ProveedorService>();
 
 //repuesto
-builder.Services.AddTransient<IRepuestoRepository, RepuestoRepository>();
-builder.Services.AddTransient<IRepuestoService, RepuestoService>();
+builder.Services.AddScoped<IRepuestoRepository, RepuestoRepository>();
+builder.Services.AddScoped<IRepuestoService, RepuestoService>();
 
 //Tecnico
 builder.Services.AddScoped<ITecnicoRepository, TecnicoRepository>();
@@ -86,6 +113,10 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 );
 
 var app = builder.Build();
+
+// LOGS DE PETICIONES Y MANEJO DE EXCEPCIONES
+app.UseSerilogRequestLogging();
+app.UseExceptionHandler();
 
 Directory.CreateDirectory(imageRoot);
 
