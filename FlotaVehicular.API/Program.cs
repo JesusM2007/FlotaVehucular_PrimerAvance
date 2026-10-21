@@ -21,11 +21,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSerilog((services, logConfig) => logConfig
     .MinimumLevel.Information()
     .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
-    .MinimumLevel.Override(
-        "Microsoft.Hosting.Lifetime",
-        LogEventLevel.Information)
-    .MinimumLevel.Override(
-        "Microsoft.EntityFrameworkCore.Database.Command",
+    .MinimumLevel.Override("Microsoft.Hosting.Lifetime", LogEventLevel.Information)
+    .MinimumLevel.Override("Microsoft.EntityFrameworkCore.Database.Command",
         builder.Environment.IsDevelopment()
             ? LogEventLevel.Information
             : LogEventLevel.Warning)
@@ -100,7 +97,9 @@ builder.Services.AddScoped<IProveedorService, ProveedorService>();
 //repuesto
 builder.Services.AddScoped<IRepuestoRepository, RepuestoRepository>();
 builder.Services.AddScoped<IRepuestoService, RepuestoService>();
-
+// mantenimiento
+builder.Services.AddScoped< IOrdenMantenimientoRepository,OrdenMantenimientoRepository>();
+builder.Services.AddScoped<IOrdenMantenimientoService,OrdenMantenimientoService>();
 //Tecnico
 builder.Services.AddScoped<ITecnicoRepository, TecnicoRepository>();
 builder.Services.AddScoped<ITecnicoService, TecnicoService>();

@@ -241,6 +241,32 @@ namespace FlotaVehicular.Application.Mapper
                         dest => dest.RepuestoProveedores,
                         dest => dest.Detalles);
 
+            // ENTIDAD A DTO DE LISTA
+            TypeAdapterConfig<OrdenMantenimiento, OrdenMantenimientoListDto>
+                .NewConfig()
+                .Map(dest => dest.NombreVehiculo,
+                     src => src.Vehiculo.Nombre);
+
+            // ENTIDAD A DTO DE DETALLE
+            TypeAdapterConfig<OrdenMantenimiento, OrdenMantenimientoDetailDto>
+                .NewConfig()
+                .Map(dest => dest.NombreVehiculo,
+                     src => src.Vehiculo.Nombre);
+
+            // DTO CREATE A ENTIDAD
+            TypeAdapterConfig<OrdenMantenimientoDto, OrdenMantenimiento>
+                .NewConfig()
+                .Ignore(dest => dest.IdOrden,
+                        dest => dest.NumeroOrden,
+                        dest => dest.FechaSolicitud,
+                        dest => dest.FechaProgramada,
+                        dest => dest.FechaCierre,
+                        dest => dest.CostoTotal,
+                        dest => dest.EstadoActual,
+                        dest => dest.Vehiculo,
+                        dest => dest.Detalles,
+                        dest => dest.Asignaciones,
+                        dest => dest.HistorialEstados);
 
         }
     }
