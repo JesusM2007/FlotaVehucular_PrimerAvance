@@ -20,7 +20,6 @@ public record class Vehiculo
     public string? Imagen { get; set; }
     public bool Activo { get; set; } = true;
     public byte[] RowVersion { get; set; } = Array.Empty<byte>();
-
     public CategoriaActivo Categoria { get; set; } = null!;
     public ICollection<OrdenMantenimiento> Ordenes { get; set; } = new List<OrdenMantenimiento>();
     public ICollection<HistorialEstadoActivo> HistorialEstados { get; set; } = new List<HistorialEstadoActivo>();

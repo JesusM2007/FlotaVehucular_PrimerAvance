@@ -1,4 +1,4 @@
-﻿using FlotaVehicular.Application.DTO;
+﻿using FlotaVehicular.Domain.DTO;
 using FlotaVehicular.Domain.DTO.PatternResult;
 
 namespace FlotaVehicular.Application.Interfaces;

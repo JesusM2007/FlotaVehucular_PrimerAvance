@@ -1,5 +1,4 @@
-﻿
-using FlotaVehicular.Domain.Entities;
+﻿using FlotaVehicular.Domain.Entities;
 using FlotaVehicular.Infrastructure.Data;
 using FlotaVehicular.Infrastructure.Interfaces;
 using Microsoft.EntityFrameworkCore;

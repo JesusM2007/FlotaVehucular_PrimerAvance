@@ -1,5 +1,4 @@
 ﻿using FlotaVehicular.Domain.Entities;
-using FlotaVehicular.Domain.Queries;
 
 namespace FlotaVehicular.Infrastructure.Interfaces;
 

@@ -1,5 +1,4 @@
-﻿using FlotaVehicular.Application.DTO;
-using FlotaVehicular.Domain.DTO;
+﻿using FlotaVehicular.Domain.DTO;
 using FlotaVehicular.Domain.Entities;
 using Mapster;
 using System;

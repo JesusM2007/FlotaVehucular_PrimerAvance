@@ -1,7 +1,5 @@
-
-using FlotaVehicular.Application.DTO;
-using FlotaVehicular.Application.Interfaces;
 using FlotaVehicular.Domain.DTO;
+using FlotaVehicular.Application.Interfaces;
 using FlotaVehicular.Domain.DTO.PatternResult;
 using FlotaVehicular.Domain.Entities;
 using FlotaVehicular.Infrastructure.Interfaces;

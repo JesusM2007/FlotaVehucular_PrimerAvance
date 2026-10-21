@@ -1,7 +1,5 @@
-
-using FlotaVehicular.Application.DTO;
-using FlotaVehicular.Application.Interfaces;
 using FlotaVehicular.Domain.DTO;
+using FlotaVehicular.Application.Interfaces;
 using FlotaVehicular.Domain.DTO.PatternResult;
 using Microsoft.AspNetCore.Mvc;
 
