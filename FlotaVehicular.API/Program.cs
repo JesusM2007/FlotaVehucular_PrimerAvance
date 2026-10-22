@@ -14,6 +14,7 @@ using Mapster;
 using MapsterMapper;
 using Serilog;
 using Serilog.Events;
+using FlotaVehicular.Infrastructure.Data.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -107,9 +108,23 @@ builder.Services.AddScoped<ITecnicoService, TecnicoService>();
 builder.Services.AddScoped<IEspecialidadRepository, EspecialidadRepository>();
 builder.Services.AddScoped<IEspecialidadService, EspecialidadService>();
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
-);
+var esDesarrollo = builder.Environment.IsDevelopment();
+
+builder.Services.AddDbContext<AppDbContext>(options => options
+    .UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection"))
+
+    .UseSeeding((context, _) =>
+    {
+        if (esDesarrollo)
+            DevelopmentSeeder.Seed(context);
+    })
+
+    .UseAsyncSeeding(async (context, _, ct) =>
+    {
+        if (esDesarrollo)
+            await DevelopmentSeeder.SeedAsync(context, ct);
+ }));
 
 var app = builder.Build();
 
