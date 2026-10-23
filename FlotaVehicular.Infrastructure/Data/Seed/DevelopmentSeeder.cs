@@ -133,8 +133,12 @@ public static class DevelopmentSeeder
         await db.SaveChangesAsync(ct);
 
         // 7. RELACION TECNICO - ESPECIALIDAD
+        var identificacionesSeed = tecnicos
+            .Select(t => t.Identificacion)
+            .ToArray();
+
         var idsTecnicos = await db.Tecnico
-            .Where(t => t.Identificacion.StartsWith("PRUEBA-"))
+            .Where(t => identificacionesSeed.Contains(t.Identificacion))
             .ToDictionaryAsync(
                 t => t.Identificacion,
                 t => t.IdTecnico,
@@ -222,6 +226,11 @@ public static class DevelopmentSeeder
             .Select(a => (a.IdRepuesto, a.IdProveedor))
             .ToHashSet();
 
+        decimal[] preciosBase =
+        [
+            4500m, 7500m, 22500m, 6000m, 65000m,
+            28000m, 48000m, 3500m, 32000m, 5000m
+        ];
         for (int i = 0; i < repuestos.Count; i++)
         {
             int idRepuesto = idsRepuesto[repuestos[i].Codigo];
@@ -241,9 +250,11 @@ public static class DevelopmentSeeder
                         {
                             IdRepuesto = idRepuesto,
                             IdProveedor = idProveedor,
-                            PrecioOfrecido =
-                                2500m + (i * 650m) + (j * 300m),
-                            TiempoEntregaDias = j == 0 ? 2 : 5
+                            PrecioOfrecido = j == 0
+                                ? preciosBase[i]
+                                : preciosBase[i] * 1.08m,
+
+                            TiempoEntregaDias = j == 0 ? 5 : 2
                         });
                 }
             }

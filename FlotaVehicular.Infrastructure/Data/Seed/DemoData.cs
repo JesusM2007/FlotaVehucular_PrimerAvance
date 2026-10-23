@@ -8,30 +8,30 @@ public static class DemoData
 {
     public static List<CategoriaActivo> Categorias() =>
     [
-        new() { Nombre = "Demo - Camiones", Descripcion = "Transporte de carga pesada", IntervaloKm = 12000, IntervaloDias = 180 },
-        new() { Nombre = "Demo - Buses", Descripcion = "Transporte colectivo", IntervaloKm = 10000, IntervaloDias = 150 },
-        new() { Nombre = "Demo - Microbuses", Descripcion = "Transporte de pasajeros", IntervaloKm = 9000, IntervaloDias = 180 },
-        new() { Nombre = "Demo - Pickups", Descripcion = "Vehiculos de trabajo", IntervaloKm = 10000, IntervaloDias = 180 },
-        new() { Nombre = "Demo - Furgones", Descripcion = "Transporte de mercaderia", IntervaloKm = 12000, IntervaloDias = 180 },
-        new() { Nombre = "Demo - Paneles", Descripcion = "Distribucion urbana", IntervaloKm = 9000, IntervaloDias = 180 },
-        new() { Nombre = "Demo - Vehiculos livianos", Descripcion = "Traslados administrativos", IntervaloKm = 8000, IntervaloDias = 180 },
-        new() { Nombre = "Demo - Camionetas", Descripcion = "Transporte mixto", IntervaloKm = 10000, IntervaloDias = 180 },
-        new() { Nombre = "Demo - Motocicletas", Descripcion = "Mensajeria", IntervaloKm = 5000, IntervaloDias = 120 },
-        new() { Nombre = "Demo - Vehiculos de servicio", Descripcion = "Asistencia tecnica", IntervaloKm = 8000, IntervaloDias = 180 }
+        new() { Nombre = "Camiones", Descripcion = "Transporte de carga pesada", IntervaloKm = 12000, IntervaloDias = 180 },
+        new() { Nombre = "Buses", Descripcion = "Transporte colectivo", IntervaloKm = 10000, IntervaloDias = 150 },
+        new() { Nombre = "Microbuses", Descripcion = "Transporte de pasajeros", IntervaloKm = 9000, IntervaloDias = 180 },
+        new() { Nombre = "Pickups", Descripcion = "Vehiculos de trabajo", IntervaloKm = 10000, IntervaloDias = 180 },
+        new() { Nombre = "Furgones", Descripcion = "Transporte de mercaderia", IntervaloKm = 12000, IntervaloDias = 180 },
+        new() { Nombre = "Paneles", Descripcion = "Distribucion urbana", IntervaloKm = 9000, IntervaloDias = 180 },
+        new() { Nombre = "Automoviles", Descripcion = "Traslados administrativos", IntervaloKm = 8000, IntervaloDias = 180 },
+        new() { Nombre = "Camionetas", Descripcion = "Transporte mixto", IntervaloKm = 10000, IntervaloDias = 180 },
+        new() { Nombre = "Motocicletas", Descripcion = "Mensajeria", IntervaloKm = 5000, IntervaloDias = 120 },
+        new() { Nombre = "Vehiculos de servicio", Descripcion = "Asistencia tecnica", IntervaloKm = 8000, IntervaloDias = 180 }
     ];
 
     public static List<Especialidad> Especialidades() =>
     [
-        new() { Nombre = "Demo - Mecanica diesel", Descripcion = "Motores de trabajo pesado" },
-        new() { Nombre = "Demo - Frenos", Descripcion = "Inspeccion y reparacion de frenos" },
-        new() { Nombre = "Demo - Electricidad automotriz", Descripcion = "Sistemas electricos" },
-        new() { Nombre = "Demo - Suspension", Descripcion = "Amortiguadores y suspension" },
-        new() { Nombre = "Demo - Transmision", Descripcion = "Caja y sistema de transmision" },
-        new() { Nombre = "Demo - Alineacion", Descripcion = "Alineacion y direccion" },
-        new() { Nombre = "Demo - Aire acondicionado", Descripcion = "Climatizacion vehicular" },
-        new() { Nombre = "Demo - Diagnostico electronico", Descripcion = "Diagnostico con escaner" },
-        new() { Nombre = "Demo - Motor gasolina", Descripcion = "Mantenimiento de motores gasolina" },
-        new() { Nombre = "Demo - Carroceria", Descripcion = "Reparacion de carroceria" }
+        new() { Nombre = "Mecanica diesel", Descripcion = "Motores de trabajo pesado" },
+        new() { Nombre = "Frenos", Descripcion = "Inspeccion y reparacion de frenos" },
+        new() { Nombre = "Electricidad automotriz", Descripcion = "Sistemas electricos" },
+        new() { Nombre = "Suspension", Descripcion = "Amortiguadores y suspension" },
+        new() { Nombre = "Transmision", Descripcion = "Caja y sistema de transmision" },
+        new() { Nombre = "Alineacion", Descripcion = "Alineacion y direccion" },
+        new() { Nombre = "Aire acondicionado", Descripcion = "Climatizacion vehicular" },
+        new() { Nombre = "Diagnostico electronico", Descripcion = "Diagnostico con escaner" },
+        new() { Nombre = "Motor gasolina", Descripcion = "Mantenimiento de motores gasolina" },
+        new() { Nombre = "Carroceria", Descripcion = "Reparacion de carroceria" }
     ];
 
     public static List<Tecnico> Tecnicos()
@@ -47,7 +47,7 @@ public static class DemoData
         return Enumerable.Range(0, nombres.Length)
             .Select(i => new Tecnico
             {
-                Identificacion = $"PRUEBA-{i + 1:000}",
+                Identificacion = $"{109870001 + i}",
                 NombreCompleto = nombres[i],
                 Contacto = $"8888-{1000 + i}",
                 Disponibilidad = i != 4,
@@ -60,16 +60,16 @@ public static class DemoData
     {
         string[] nombres =
         [
-            "Demo - Autopartes Norte",
-            "Demo - Frenos del Valle",
-            "Demo - Repuestos Central",
-            "Demo - Motores CR",
-            "Demo - Suministros Diesel",
-            "Demo - Filtros y Aceites",
-            "Demo - Electricidad Vehicular",
-            "Demo - Llantas del Oeste",
-            "Demo - Taller y Suministros",
-            "Demo - Importadora de Repuestos"
+            "Autopartes Norte",
+            "Frenos del Valle",
+            "Repuestos Central",
+            "Motores CR",
+            "Suministros Diesel",
+            "Filtros y Aceites",
+            "Electricidad Vehicular",
+            "Llantas del Oeste",
+            "Taller y Suministros",
+            "Importadora de Repuestos"
         ];
 
         return Enumerable.Range(0, nombres.Length)
@@ -113,7 +113,7 @@ public static class DemoData
         string[] modelos =
         [
             "500", "OF 1721", "County", "Hilux", "NPR",
-            "NV350", "Transit", "L200", "CB190R", "D-Max"
+            "NV350", "Focus", "L200", "CB190R", "Colorado"
         ];
 
         string[] nombres =
@@ -130,7 +130,7 @@ public static class DemoData
             .Select(i => new Vehiculo
             {
                 IdCategoria = idsCategoria[categorias[i].Nombre],
-                Codigo = $"FV-DEMO-{i + 1:000}",
+                Codigo = $"VEH-{1001 + i}",
                 Nombre = nombres[i],
                 Placa = $"DM-{i + 1:0000}",
                 Marca = marcas[i],
@@ -140,7 +140,7 @@ public static class DemoData
                 UltimoKilometrajeMantenimiento = 12000 + (i * 7000),
                 Criticidad = i % 3 == 0 ? "Alta" : "Media",
                 Estado = "Operativo",
-                Descripcion = "Activo de prueba para la flota vehicular",
+                Descripcion = "Vehículo destinado a operaciones institucionales",
                 FechaAdquisicion = new DateTime(2025, 1, 15),
                 ValorReferencia = 8500000m + (i * 900000m),
                 Activo = true
@@ -168,8 +168,8 @@ public static class DemoData
         return Enumerable.Range(0, 10)
             .Select(i => new OrdenMantenimiento
             {
-                NumeroOrden = $"DEMO-OM-{i + 1:000}",
-                IdVehiculo = idsVehiculo[$"FV-DEMO-{i + 1:000}"],
+                NumeroOrden = $"OM-2026-{i + 1:000}",
+                IdVehiculo = idsVehiculo[$"VEH-{1001 + i}"],
                 TipoMantenimiento = i % 2 == 0
                     ? "Preventivo"
                     : "Correctivo",
