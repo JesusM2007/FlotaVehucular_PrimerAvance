@@ -191,16 +191,13 @@ namespace FlotaVehicular.Application.Implementation;
                 return Result<int>.Failure(
                     404, "Not Found", "El repuesto no existe.");
 
-            if (!repuesto.Activo)
-                return Result<int>.Failure(
-                    409, "Conflict",
-                    "El repuesto ya está inactivo.");
+            _repository.RemoveLinks(repuesto.RepuestoProveedores.ToList());
 
             repuesto.Activo = false;
 
             await _repository.SaveChangesAsync();
 
-            return Result<int>.Success(
+        return Result<int>.Success(
                 id, 200, "OK",
                 "Repuesto desactivado correctamente.");
         }

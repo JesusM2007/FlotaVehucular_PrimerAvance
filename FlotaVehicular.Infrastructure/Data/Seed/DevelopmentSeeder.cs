@@ -199,7 +199,7 @@ public static class DevelopmentSeeder
             .Select(r => r.Codigo).ToArray();
 
         var idsRepuesto = await db.Repuesto
-            .Where(r => codigosSeed.Contains(r.Codigo))
+            .Where(r => codigosSeed.Contains(r.Codigo) && r.Activo)
             .ToDictionaryAsync(
                 r => r.Codigo,
                 r => r.IdRepuesto,
@@ -233,7 +233,8 @@ public static class DevelopmentSeeder
         ];
         for (int i = 0; i < repuestos.Count; i++)
         {
-            int idRepuesto = idsRepuesto[repuestos[i].Codigo];
+            if (!idsRepuesto.TryGetValue(repuestos[i].Codigo, out int idRepuesto))
+                continue;
 
             for (int j = 0; j < 2; j++)
             {

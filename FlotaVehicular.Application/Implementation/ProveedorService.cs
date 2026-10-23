@@ -82,6 +82,7 @@ namespace FlotaVehicular.Application.Implementation
             var proveedor = _mapper.Map<Proveedor>(dto);
             proveedor.IdProveedor = id;
             proveedor.Nombre = dto.Nombre.Trim();
+            proveedor.Activo = dto.Activo;
 
             await _repository.UpdateAsync(proveedor);
 
