@@ -7,6 +7,8 @@ namespace FlotaVehicular.API.Controllers;
 
 [ApiController]
 [Route("api/especialidades")]
+[Produces("application/json")]
+[ProducesResponseType<Result<object>>(500)]
 public class EspecialidadesController : ControllerBase
 {
     private readonly IEspecialidadService _service;
@@ -18,6 +20,7 @@ public class EspecialidadesController : ControllerBase
 
     // GET: api/especialidades
     [HttpGet]
+    [ProducesResponseType<Result<IEnumerable<EspecialidadListDto>>>(200)]
     public async Task<IActionResult> GetAllAsync()
     {
         var result = await _service.GetAllAsync();
@@ -27,6 +30,8 @@ public class EspecialidadesController : ControllerBase
 
     // GET: api/especialidades/1
     [HttpGet("{id:int}")]
+    [ProducesResponseType<Result<EspecialidadDetailDto>>(200)]
+    [ProducesResponseType<Result<object>>(404)]
     public async Task<IActionResult> GetByIdAsync(int id)
     {
         var result = await _service.GetByIdAsync(id);
@@ -36,6 +41,9 @@ public class EspecialidadesController : ControllerBase
 
     // POST: api/especialidades
     [HttpPost]
+    [ProducesResponseType<Result<EspecialidadDetailDto>>(201)]
+    [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
+    [ProducesResponseType<Result<object>>(409)]
     public async Task<IActionResult> AddAsync(
         [FromBody] EspecialidadCreateDto dto)
     {
@@ -46,6 +54,10 @@ public class EspecialidadesController : ControllerBase
 
     // PUT: api/especialidades/1
     [HttpPut("{id:int}")]
+    [ProducesResponseType<Result<EspecialidadDetailDto>>(200)]
+    [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
+    [ProducesResponseType<Result<object>>(404)]
+    [ProducesResponseType<Result<object>>(409)]
     public async Task<IActionResult> UpdateAsync(
         int id, [FromBody] EspecialidadUpdateDto dto)
     {
@@ -56,6 +68,9 @@ public class EspecialidadesController : ControllerBase
 
     // DELETE: api/especialidades/1
     [HttpDelete("{id:int}")]
+    [ProducesResponseType<Result<int>>(200)]
+    [ProducesResponseType<Result<object>>(404)]
+    [ProducesResponseType<Result<object>>(409)]
     public async Task<IActionResult> DeleteAsync(int id)
     {
         var result = await _service.DeleteAsync(id);

@@ -76,7 +76,20 @@ builder.Services.AddSingleton(config);
 builder.Services.AddScoped<IMapper, ServiceMapper>();
 builder.Services.AddMapster();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer((document, context, cancellationToken) =>
+    {
+        document.Info = new()
+        {
+            Title = "Flota Vehicular API",
+            Version = "v1",
+            Description = "API para la gestión de vehículos, categorías, técnicos, especialidades, proveedores, repuestos y órdenes de mantenimiento."
+        };
+
+        return Task.CompletedTask;
+    });
+});
 
 // Pattern Dependency Injection
 // Categorías
@@ -145,7 +158,8 @@ app.UseStaticFiles(new StaticFileOptions
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    app.MapScalarApiReference();
+    app.MapScalarApiReference(options => options
+    .WithTitle("Flota Vehicular API"));
 }
 
 app.UseAuthorization();

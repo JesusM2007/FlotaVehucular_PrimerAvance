@@ -7,6 +7,8 @@ namespace FlotaVehicular.API.Controllers;
 
 [ApiController]
 [Route("api/vehiculos")]
+[Produces("application/json")]
+[ProducesResponseType<Result<object>>(500)]
 public class VehiculoController : ControllerBase
 {
     private readonly IVehiculoService _service;
@@ -17,6 +19,8 @@ public class VehiculoController : ControllerBase
     }
 
     [HttpGet]
+    [ProducesResponseType<Result<IEnumerable<VehiculoListDto>>>(200)]
+    [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
     public async Task<IActionResult> GetAllAsync(
         [FromQuery] VehiculoFiltroDto filtro)
     {
@@ -27,6 +31,8 @@ public class VehiculoController : ControllerBase
 
 
     [HttpGet("{id:int}")]
+    [ProducesResponseType<Result<VehiculoDetailDto>>(200)]
+    [ProducesResponseType<Result<object>>(404)]
     public async Task<IActionResult> GetByIdAsync(int id)
     {
         var result = await _service.GetByIdAsync(id);
@@ -36,6 +42,9 @@ public class VehiculoController : ControllerBase
 
 
     [HttpPost]
+    [ProducesResponseType<Result<VehiculoDetailDto>>(201)]
+    [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
+    [ProducesResponseType<Result<object>>(409)]
     public async Task<IActionResult> AddAsync(
         [FromBody] VehiculoCreateDto dto)
     {
@@ -46,6 +55,10 @@ public class VehiculoController : ControllerBase
 
 
     [HttpPut("{id:int}")]
+    [ProducesResponseType<Result<VehiculoDetailDto>>(200)]
+    [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
+    [ProducesResponseType<Result<object>>(404)]
+    [ProducesResponseType<Result<object>>(409)]
     public async Task<IActionResult> UpdateAsync(
         int id, [FromBody] VehiculoUpdateDto dto)
     {
@@ -56,6 +69,9 @@ public class VehiculoController : ControllerBase
 
 
     [HttpDelete("{id:int}")]
+    [ProducesResponseType<Result<int>>(200)]
+    [ProducesResponseType<Result<object>>(404)]
+    [ProducesResponseType<Result<object>>(409)]
     public async Task<IActionResult> DeleteAsync(int id)
     {
         var result = await _service.DeleteAsync(id);
@@ -65,6 +81,10 @@ public class VehiculoController : ControllerBase
 
 
     [HttpPatch("{id:int}/estado")]
+    [ProducesResponseType<Result<VehiculoDetailDto>>(200)]
+    [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
+    [ProducesResponseType<Result<object>>(404)]
+    [ProducesResponseType<Result<object>>(409)]
     public async Task<IActionResult> ChangeStateAsync(
         int id, [FromBody] VehiculoEstadoDto dto)
     {
@@ -74,6 +94,10 @@ public class VehiculoController : ControllerBase
     }
 
     [HttpPost("{id:int}/imagen")]
+    [ProducesResponseType<Result<VehiculoDetailDto>>(200)]
+    [ProducesResponseType<Result<object>>(400)]
+    [ProducesResponseType<Result<object>>(404)]
+    [ProducesResponseType<Result<object>>(409)]
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(6 * 1024 * 1024)]
     public async Task<IActionResult> UploadImageAsync(

@@ -1,11 +1,14 @@
-﻿using FlotaVehicular.Domain.DTO;
-using FlotaVehicular.Application.Interfaces;
+﻿using FlotaVehicular.Application.Interfaces;
+using FlotaVehicular.Domain.DTO;
+using FlotaVehicular.Domain.DTO.PatternResult;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FlotaVehicular.API.Controllers;
 
 [ApiController]
 [Route("api/tecnicos")]
+[Produces("application/json")]
+[ProducesResponseType<Result<object>>(500)]
 public class TecnicoController : ControllerBase
 {
     private readonly ITecnicoService _service;
@@ -17,6 +20,8 @@ public class TecnicoController : ControllerBase
 
     // GET ALL
     [HttpGet]
+    [ProducesResponseType<Result<IEnumerable<TecnicoListDto>>>(200)]
+    [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
     public async Task<IActionResult> GetAllAsync(
         [FromQuery] TecnicoFiltroDto filtro)
     {
@@ -27,6 +32,8 @@ public class TecnicoController : ControllerBase
 
     // GET BY ID
     [HttpGet("{id:int}", Name = "GetTecnicoById")]
+    [ProducesResponseType<Result<TecnicoDetailDto>>(200)]
+    [ProducesResponseType<Result<object>>(404)]
     public async Task<IActionResult> GetByIdAsync(int id)
     {
         var result = await _service.GetByIdAsync(id);
@@ -36,6 +43,9 @@ public class TecnicoController : ControllerBase
 
     // POST
     [HttpPost]
+    [ProducesResponseType<Result<TecnicoDetailDto>>(201)]
+    [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
+    [ProducesResponseType<Result<object>>(409)]
     public async Task<IActionResult> AddAsync(
         [FromBody] TecnicoCreateDto dto)
     {
@@ -52,6 +62,10 @@ public class TecnicoController : ControllerBase
 
     // PUT
     [HttpPut("{id:int}")]
+    [ProducesResponseType<Result<TecnicoDetailDto>>(200)]
+    [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
+    [ProducesResponseType<Result<object>>(404)]
+    [ProducesResponseType<Result<object>>(409)]
     public async Task<IActionResult> UpdateAsync(
         int id, [FromBody] TecnicoUpdateDto dto)
     {
@@ -62,6 +76,9 @@ public class TecnicoController : ControllerBase
 
     // DELETE
     [HttpDelete("{id:int}")]
+    [ProducesResponseType<Result<int>>(200)]
+    [ProducesResponseType<Result<object>>(404)]
+    [ProducesResponseType<Result<object>>(409)]
     public async Task<IActionResult> DeleteAsync(int id)
     {
         var result = await _service.DeleteAsync(id);
@@ -71,6 +88,10 @@ public class TecnicoController : ControllerBase
 
     // ASOCIAR ESPECIALIDAD
     [HttpPost("{id:int}/especialidades")]
+    [ProducesResponseType<Result<TecnicoDetailDto>>(200)]
+    [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
+    [ProducesResponseType<Result<object>>(404)]
+    [ProducesResponseType<Result<object>>(409)]
     public async Task<IActionResult> AsociarEspecialidadAsync(
         int id, [FromBody] AsignarEspecialidadDto dto)
     {
@@ -82,6 +103,8 @@ public class TecnicoController : ControllerBase
 
     // DESASOCIAR ESPECIALIDAD
     [HttpDelete("{id:int}/especialidades/{idEspecialidad:int}")]
+    [ProducesResponseType<Result<TecnicoDetailDto>>(200)]
+    [ProducesResponseType<Result<object>>(404)]
     public async Task<IActionResult> DesasociarEspecialidadAsync(
         int id, int idEspecialidad)
     {
