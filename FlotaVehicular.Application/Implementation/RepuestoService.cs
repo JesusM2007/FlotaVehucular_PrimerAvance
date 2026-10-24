@@ -135,13 +135,13 @@ namespace FlotaVehicular.Application.Implementation;
                 return Result<RepuestoDetailDto>.Failure(
                     400, "Bad Request", error);
 
-            _mapper.Map<RepuestoUpdateDto, Repuesto>(dto, repuesto);
-
             repuesto.Codigo = codigo;
             repuesto.Nombre = dto.Nombre.Trim();
             repuesto.UnidadMedida = dto.UnidadMedida.Trim();
+            repuesto.StockActual = dto.StockActual;
+            repuesto.StockMinimo = dto.StockMinimo;
 
-            var idsSolicitados = dto.Proveedores
+        var idsSolicitados = dto.Proveedores
                 .Select(p => p.IdProveedor)
                 .ToHashSet();
 
