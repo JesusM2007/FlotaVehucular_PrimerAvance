@@ -1,6 +1,6 @@
 namespace FlotaVehicular.Domain.Entities;
 
-public record class Vehiculo
+public class Vehiculo
 {
     public int IdVehiculo { get; set; }
     public int IdCategoria { get; set; }
