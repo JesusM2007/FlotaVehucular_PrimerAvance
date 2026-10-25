@@ -18,6 +18,9 @@ public class VehiculoController : ControllerBase
         _service = service;
     }
 
+    /// <summary>
+    /// Lista vehículos.
+    /// </summary>
     [HttpGet]
     [ProducesResponseType<Result<IEnumerable<VehiculoListDto>>>(200)]
     [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
@@ -30,6 +33,9 @@ public class VehiculoController : ControllerBase
     }
 
 
+    /// <summary>
+    /// Obtiene el detalle de un vehículo por su identificador.
+    /// </summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType<Result<VehiculoDetailDto>>(200)]
     [ProducesResponseType<Result<object>>(404)]
@@ -41,6 +47,9 @@ public class VehiculoController : ControllerBase
     }
 
 
+    /// <summary>
+    /// Registra vehículos.
+    /// </summary>
     [HttpPost]
     [ProducesResponseType<Result<VehiculoDetailDto>>(201)]
     [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
@@ -54,6 +63,9 @@ public class VehiculoController : ControllerBase
     }
 
 
+    /// <summary>
+    /// Actualiza vehículos.
+    /// </summary>
     [HttpPut("{id:int}")]
     [ProducesResponseType<Result<VehiculoDetailDto>>(200)]
     [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
@@ -68,6 +80,9 @@ public class VehiculoController : ControllerBase
     }
 
 
+    /// <summary>
+    /// Elimina vehículos.
+    /// </summary>
     [HttpDelete("{id:int}")]
     [ProducesResponseType<Result<int>>(200)]
     [ProducesResponseType<Result<object>>(404)]
@@ -80,6 +95,9 @@ public class VehiculoController : ControllerBase
     }
 
 
+    /// <summary>
+    /// Cambia el estado administrativo de un vehículo.
+    /// </summary>
     [HttpPatch("{id:int}/estado")]
     [ProducesResponseType<Result<VehiculoDetailDto>>(200)]
     [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
@@ -93,6 +111,9 @@ public class VehiculoController : ControllerBase
         return StatusCode(result.Status, result);
     }
 
+    /// <summary>
+    /// Carga o actualiza la imagen representativa de un vehículo.
+    /// </summary>
     [HttpPost("{id:int}/imagen")]
     [ProducesResponseType<Result<VehiculoDetailDto>>(200)]
     [ProducesResponseType<Result<object>>(400)]

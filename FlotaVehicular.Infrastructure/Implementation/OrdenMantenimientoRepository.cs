@@ -19,11 +19,13 @@ public class OrdenMantenimientoRepository
     }
 
 
-    public Task<List<OrdenMantenimiento>> GetAllAsync()
+    public Task<List<OrdenMantenimiento>> GetAllAsync(int? idVehiculo = null)
     {
         return _context.OrdenMantenimiento
             .AsNoTracking()
             .Include(o => o.Vehiculo)
+                .ThenInclude(v => v.Categoria)
+            .Where(o => !idVehiculo.HasValue || o.IdVehiculo == idVehiculo.Value)
             .OrderByDescending(o => o.FechaSolicitud)
             .ToListAsync();
     }
@@ -34,6 +36,7 @@ public class OrdenMantenimientoRepository
         return _context.OrdenMantenimiento
             .AsNoTracking()
             .Include(o => o.Vehiculo)
+                .ThenInclude(v => v.Categoria)
             .FirstOrDefaultAsync(o => o.IdOrden == id);
     }
 

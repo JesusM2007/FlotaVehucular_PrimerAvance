@@ -21,7 +21,9 @@ namespace FlotaVehicular.Infrastructure.Implementation;
         bool soloStockBajo = false)
     {
         IQueryable<Repuesto> query =
-            _context.Repuesto.AsNoTracking();
+            _context.Repuesto
+                .AsNoTracking()
+                .Include(r => r.RepuestoProveedores);
 
         if (soloStockBajo)
         {

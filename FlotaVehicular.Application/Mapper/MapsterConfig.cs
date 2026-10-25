@@ -125,7 +125,7 @@ namespace FlotaVehicular.Application.Mapper
                 .Map(dest => dest.NombreCategoria,
                      src => src.Categoria.Nombre)
                 .Map(dest => dest.AntiguedadAnios,
-                     src => DateTime.Today.Year - src.Anio)
+                     src => CalcularAntiguedad(src.FechaAdquisicion))
                 .Map(dest => dest.CantidadOrdenes,
                      src => src.Ordenes.Count)
                 .Map(dest => dest.ImagenUrl,
@@ -139,7 +139,7 @@ namespace FlotaVehicular.Application.Mapper
                 .Map(dest => dest.NombreCategoria,
                      src => src.Categoria.Nombre)
                 .Map(dest => dest.AntiguedadAnios,
-                     src => DateTime.Today.Year - src.Anio)
+                     src => CalcularAntiguedad(src.FechaAdquisicion))
                 .Map(dest => dest.CantidadOrdenes,
                      src => src.Ordenes.Count)
                 .Map(dest => dest.ImagenUrl,
@@ -209,7 +209,11 @@ namespace FlotaVehicular.Application.Mapper
             TypeAdapterConfig<Repuesto, RepuestoListDto>
                 .NewConfig()
                 .Map(dest => dest.StockBajo,
-                     src => src.StockActual < src.StockMinimo);
+                     src => src.StockActual < src.StockMinimo)
+                .Map(dest => dest.FaltanteStockMinimo,
+                     src => Math.Max(0, src.StockMinimo - src.StockActual))
+                .Map(dest => dest.CantidadProveedores,
+                     src => src.RepuestoProveedores.Count);
 
             // REPUESTO PROVEEDOR - DTO
             TypeAdapterConfig<RepuestoProveedor, OfertaProveedorListDto>
@@ -222,6 +226,10 @@ namespace FlotaVehicular.Application.Mapper
                 .NewConfig()
                 .Map(dest => dest.StockBajo,
                      src => src.StockActual < src.StockMinimo)
+                .Map(dest => dest.FaltanteStockMinimo,
+                     src => Math.Max(0, src.StockMinimo - src.StockActual))
+                .Map(dest => dest.CantidadProveedores,
+                     src => src.RepuestoProveedores.Count)
                 .Map(dest => dest.Proveedores,
                      src => src.RepuestoProveedores);
 
@@ -245,13 +253,30 @@ namespace FlotaVehicular.Application.Mapper
             TypeAdapterConfig<OrdenMantenimiento, OrdenMantenimientoListDto>
                 .NewConfig()
                 .Map(dest => dest.NombreVehiculo,
-                     src => src.Vehiculo.Nombre);
+                     src => src.Vehiculo.Nombre)
+                .Map(dest => dest.CodigoVehiculo,
+                     src => src.Vehiculo.Codigo)
+                .Map(dest => dest.DiasTranscurridos,
+                     src => Math.Max(0, (DateTime.Today - src.FechaSolicitud.Date).Days));
 
             // ENTIDAD A DTO DE DETALLE
             TypeAdapterConfig<OrdenMantenimiento, OrdenMantenimientoDetailDto>
                 .NewConfig()
                 .Map(dest => dest.NombreVehiculo,
-                     src => src.Vehiculo.Nombre);
+                     src => src.Vehiculo.Nombre)
+                .Map(dest => dest.CodigoVehiculo,
+                     src => src.Vehiculo.Codigo)
+                .Map(dest => dest.DiasTranscurridos,
+                     src => Math.Max(0, (DateTime.Today - src.FechaSolicitud.Date).Days))
+                .Map(dest => dest.Vehiculo,
+                     src => new OrdenVehiculoDto
+                     {
+                         IdVehiculo = src.Vehiculo.IdVehiculo,
+                         Codigo = src.Vehiculo.Codigo,
+                         Nombre = src.Vehiculo.Nombre,
+                         Estado = src.Vehiculo.Estado,
+                         NombreCategoria = src.Vehiculo.Categoria.Nombre
+                     });
 
             // DTO CREATE A ENTIDAD
             TypeAdapterConfig<OrdenMantenimientoDto, OrdenMantenimiento>

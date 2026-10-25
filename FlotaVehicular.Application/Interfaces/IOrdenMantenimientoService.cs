@@ -8,7 +8,7 @@ namespace FlotaVehicular.Application.Interfaces;
 
 public interface IOrdenMantenimientoService
 {
-    Task<Result<IEnumerable<OrdenMantenimientoListDto>>> GetAllAsync();
+        Task<Result<IEnumerable<OrdenMantenimientoListDto>>> GetAllAsync(int? idVehiculo = null);
 
     Task<Result<OrdenMantenimientoDetailDto>> GetByIdAsync(int id);
 

@@ -39,6 +39,8 @@ namespace FlotaVehicular.Domain.DTO
         public int StockActual { get; set; }
         public int StockMinimo { get; set; }
         public bool StockBajo { get; set; }
+        public int FaltanteStockMinimo { get; set; }
+        public int CantidadProveedores { get; set; }
         public bool Activo { get; set; }
     }
 

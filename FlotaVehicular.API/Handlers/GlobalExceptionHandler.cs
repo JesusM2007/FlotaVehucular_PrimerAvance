@@ -25,9 +25,6 @@ namespace FlotaVehicular.API.Handlers
             var traceId = Activity.Current?.Id
                 ?? httpContext.TraceIdentifier;
 
-            var usuario = httpContext.User.Identity?.Name
-                ?? "anónimo";
-
             // Determinar la respuesta según el error
             var (status, title, detail) = exception switch
             {
@@ -59,29 +56,27 @@ namespace FlotaVehicular.API.Handlers
             {
                 _logger.LogError(
                     exception,
-                    "Error {TraceId} en {Method} {Path}. Usuario: {Usuario}",
+                    "Error {TraceId} en {Method} {Path}",
                     traceId,
                     httpContext.Request.Method,
-                    httpContext.Request.Path,
-                    usuario);
+                    httpContext.Request.Path);
             }
             else
             {
                 _logger.LogWarning(
                     exception,
-                    "Error {StatusCode} {TraceId} en {Method} {Path}. Usuario: {Usuario}",
+                    "Error {StatusCode} {TraceId} en {Method} {Path}",
                     status,
                     traceId,
                     httpContext.Request.Method,
-                    httpContext.Request.Path,
-                    usuario);
+                    httpContext.Request.Path);
             }
 
             // Responder usando el Result<T> del proyecto
             var result = Result<object>.Failure(
                 status,
                 title,
-                $"{detail} Código de seguimiento: {traceId}.");
+                $"{detail} Si el problema persiste, reporte el código {traceId}.");
 
             httpContext.Response.StatusCode = status;
 

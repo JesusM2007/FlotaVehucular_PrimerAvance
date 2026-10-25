@@ -5,9 +5,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace FlotaVehicular.API.Controllers;
 
-/// <summary>
-/// Gestión de categorías de activos.
-/// </summary>
+    /// <summary>
+    /// Gestión de categorías de activos.
+    /// </summary>
 [ApiController]
 [Route("api/categorias")]
 [Produces("application/json")]
@@ -35,6 +35,9 @@ public class CategoriasController : ControllerBase
     }
 
     // GET api/categorias/1
+    /// <summary>
+    /// Obtiene el detalle de una categoría por su identificador.
+    /// </summary>
     [HttpGet("{id:int}", Name = "GetCategoriaById")]
     [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
     [ProducesResponseType<Result<CategoriaActivoDetailDto>>(200)]
@@ -47,8 +50,12 @@ public class CategoriasController : ControllerBase
     }
 
     // POST api/categorias
+    /// <summary>
+    /// Registra categorías.
+    /// </summary>
     [HttpPost]
     [ProducesResponseType<Result<CategoriaActivoDetailDto>>(201)]
+    [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
     [ProducesResponseType<Result<object>>(409)]
     public async Task<IActionResult> AddAsync(
         [FromBody] CategoriaActivoCreateDto dto)
@@ -65,6 +72,9 @@ public class CategoriasController : ControllerBase
     }
 
     // PUT api/categorias/1
+    /// <summary>
+    /// Actualiza categorías.
+    /// </summary>
     [HttpPut("{id:int}")]
     [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
     [ProducesResponseType<Result<CategoriaActivoDetailDto>>(200)]
@@ -79,6 +89,9 @@ public class CategoriasController : ControllerBase
     }
 
     // DELETE api/categorias/1
+    /// <summary>
+    /// Elimina categorías.
+    /// </summary>
     [HttpDelete("{id:int}")]
     [ProducesResponseType<Result<int>>(200)]
     [ProducesResponseType<Result<object>>(404)]

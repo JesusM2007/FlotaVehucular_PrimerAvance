@@ -1,4 +1,4 @@
-﻿using FlotaVehicular.Application.Interfaces;
+using FlotaVehicular.Application.Interfaces;
 using FlotaVehicular.Domain.DTO;
 using FlotaVehicular.Domain.DTO.PatternResult;
 using FlotaVehicular.Domain.Entities;
@@ -21,6 +21,9 @@ public class RepuestoController : ControllerBase
         }
 
         // GET ALL
+    /// <summary>
+    /// Lista repuestos.
+    /// </summary>
     [HttpGet]
     [ProducesResponseType<Result<IEnumerable<RepuestoListDto>>>(200)]
     [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
@@ -33,6 +36,9 @@ public class RepuestoController : ControllerBase
         }
 
         // GET BY ID
+    /// <summary>
+    /// Obtiene el detalle de un repuesto por su identificador.
+    /// </summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType<Result<RepuestoDetailDto>>(200)]
     [ProducesResponseType<Result<object>>(404)]
@@ -44,6 +50,9 @@ public class RepuestoController : ControllerBase
         }
 
         // CREATE
+    /// <summary>
+    /// Registra repuestos.
+    /// </summary>
     [HttpPost]
     [ProducesResponseType<Result<RepuestoDetailDto>>(201)]
     [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
@@ -58,6 +67,9 @@ public class RepuestoController : ControllerBase
         }
 
         // UPDATE
+    /// <summary>
+    /// Actualiza repuestos.
+    /// </summary>
     [HttpPut("{id:int}")]
     [ProducesResponseType<Result<RepuestoDetailDto>>(200)]
     [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
@@ -72,6 +84,9 @@ public class RepuestoController : ControllerBase
         }
 
         // DELETE
+    /// <summary>
+    /// Elimina repuestos.
+    /// </summary>
     [HttpDelete("{id:int}")]
     [ProducesResponseType<Result<int>>(200)]
     [ProducesResponseType<Result<object>>(404)]

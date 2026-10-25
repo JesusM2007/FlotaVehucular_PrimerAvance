@@ -1,4 +1,4 @@
-﻿using FlotaVehicular.Application.Interfaces;
+using FlotaVehicular.Application.Interfaces;
 using FlotaVehicular.Domain.DTO;
 using FlotaVehicular.Domain.DTO.PatternResult;
 using FlotaVehicular.Domain.Entities;
@@ -20,6 +20,9 @@ namespace FlotaVehicular.API.Controllers
             _service = service;
         }
 
+    /// <summary>
+    /// Lista proveedores.
+    /// </summary>
         [HttpGet]
         [ProducesResponseType<Result<IEnumerable<ProveedorListDto>>>(200)]
         public async Task<IActionResult> GetAllAsync()
@@ -28,6 +31,9 @@ namespace FlotaVehicular.API.Controllers
             return StatusCode(result.Status, result);
         }
 
+    /// <summary>
+    /// Obtiene el detalle de un proveedor por su identificador.
+    /// </summary>
         [HttpGet("{id:int}")]
         [ProducesResponseType<Result<ProveedorDetailDto>>(200)]
         [ProducesResponseType<Result<object>>(404)]
@@ -37,6 +43,9 @@ namespace FlotaVehicular.API.Controllers
             return StatusCode(result.Status, result);
         }
 
+    /// <summary>
+    /// Registra proveedores.
+    /// </summary>
         [HttpPost]
         [ProducesResponseType<Result<ProveedorDetailDto>>(201)]
         [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
@@ -47,6 +56,9 @@ namespace FlotaVehicular.API.Controllers
             return StatusCode(result.Status, result);
         }
 
+    /// <summary>
+    /// Actualiza proveedores.
+    /// </summary>
         [HttpPut("{id:int}")]
         [ProducesResponseType<Result<ProveedorDetailDto>>(200)]
         [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
@@ -58,6 +70,9 @@ namespace FlotaVehicular.API.Controllers
             return StatusCode(result.Status, result);
         }
 
+    /// <summary>
+    /// Elimina proveedores.
+    /// </summary>
         [HttpDelete("{id:int}")]
         [ProducesResponseType<Result<int>>(200)]
         [ProducesResponseType<Result<object>>(404)]

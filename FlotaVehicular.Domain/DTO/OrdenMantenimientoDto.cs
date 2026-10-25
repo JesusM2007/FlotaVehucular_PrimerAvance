@@ -30,7 +30,9 @@ namespace FlotaVehicular.Domain.DTO;
         public string NumeroOrden { get; set; } = string.Empty;
 
         public int IdVehiculo { get; set; }
+        public string CodigoVehiculo { get; set; } = string.Empty;
         public string NombreVehiculo { get; set; } = string.Empty;
+        public int DiasTranscurridos { get; set; }
 
         public string TipoMantenimiento { get; set; } = string.Empty;
         public DateTime FechaSolicitud { get; set; }
@@ -45,4 +47,14 @@ namespace FlotaVehicular.Domain.DTO;
 
         public decimal CostoTotal { get; set; }
         public string? Motivo { get; set; }
+        public OrdenVehiculoDto Vehiculo { get; set; } = new();
+    }
+
+    public sealed class OrdenVehiculoDto
+    {
+        public int IdVehiculo { get; set; }
+        public string Codigo { get; set; } = string.Empty;
+        public string Nombre { get; set; } = string.Empty;
+        public string Estado { get; set; } = string.Empty;
+        public string NombreCategoria { get; set; } = string.Empty;
     }

@@ -1,7 +1,8 @@
-﻿using FlotaVehicular.Application.Interfaces;
+using FlotaVehicular.Application.Interfaces;
 using FlotaVehicular.Domain.DTO;
 using FlotaVehicular.Domain.DTO.PatternResult;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 
 namespace FlotaVehicular.API.Controllers;
 [ApiController]
@@ -19,16 +20,24 @@ public class OrdenMantenimientoController : ControllerBase
     }
 
     // GET api/ordenes
+    /// <summary>
+    /// Lista órdenes de mantenimiento y permite filtrar por vehículo.
+    /// </summary>
     [HttpGet]
     [ProducesResponseType<Result<IEnumerable<OrdenMantenimientoListDto>>>(200)]
-    public async Task<IActionResult> GetAllAsync()
+    [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
+    public async Task<IActionResult> GetAllAsync(
+        [FromQuery, Range(1, int.MaxValue)] int? idVehiculo)
     {
-        var result = await _service.GetAllAsync();
+        var result = await _service.GetAllAsync(idVehiculo);
 
         return StatusCode(result.Status, result);
     }
 
     // GET api/ordenes/1
+    /// <summary>
+    /// Obtiene el detalle de una orden por su identificador.
+    /// </summary>
     [HttpGet("{id:int}", Name = "GetOrdenById")]
     [ProducesResponseType<Result<OrdenMantenimientoDetailDto>>(200)]
     [ProducesResponseType<Result<object>>(404)]
@@ -40,6 +49,9 @@ public class OrdenMantenimientoController : ControllerBase
     }
 
     // POST api/ordenes
+    /// <summary>
+    /// Registra órdenes de mantenimiento.
+    /// </summary>
     [HttpPost]
     [ProducesResponseType<Result<OrdenMantenimientoDetailDto>>(201)]
     [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]

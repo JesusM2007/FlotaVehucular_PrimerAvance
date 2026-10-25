@@ -19,6 +19,9 @@ public class EspecialidadesController : ControllerBase
     }
 
     // GET: api/especialidades
+    /// <summary>
+    /// Lista especialidades.
+    /// </summary>
     [HttpGet]
     [ProducesResponseType<Result<IEnumerable<EspecialidadListDto>>>(200)]
     public async Task<IActionResult> GetAllAsync()
@@ -29,6 +32,9 @@ public class EspecialidadesController : ControllerBase
     }
 
     // GET: api/especialidades/1
+    /// <summary>
+    /// Obtiene el detalle de una especialidad por su identificador.
+    /// </summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType<Result<EspecialidadDetailDto>>(200)]
     [ProducesResponseType<Result<object>>(404)]
@@ -40,6 +46,9 @@ public class EspecialidadesController : ControllerBase
     }
 
     // POST: api/especialidades
+    /// <summary>
+    /// Registra especialidades.
+    /// </summary>
     [HttpPost]
     [ProducesResponseType<Result<EspecialidadDetailDto>>(201)]
     [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
@@ -53,6 +62,9 @@ public class EspecialidadesController : ControllerBase
     }
 
     // PUT: api/especialidades/1
+    /// <summary>
+    /// Actualiza especialidades.
+    /// </summary>
     [HttpPut("{id:int}")]
     [ProducesResponseType<Result<EspecialidadDetailDto>>(200)]
     [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
@@ -67,6 +79,9 @@ public class EspecialidadesController : ControllerBase
     }
 
     // DELETE: api/especialidades/1
+    /// <summary>
+    /// Elimina especialidades.
+    /// </summary>
     [HttpDelete("{id:int}")]
     [ProducesResponseType<Result<int>>(200)]
     [ProducesResponseType<Result<object>>(404)]

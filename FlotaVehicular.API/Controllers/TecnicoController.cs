@@ -1,4 +1,4 @@
-﻿using FlotaVehicular.Application.Interfaces;
+using FlotaVehicular.Application.Interfaces;
 using FlotaVehicular.Domain.DTO;
 using FlotaVehicular.Domain.DTO.PatternResult;
 using Microsoft.AspNetCore.Mvc;
@@ -19,6 +19,9 @@ public class TecnicoController : ControllerBase
     }
 
     // GET ALL
+    /// <summary>
+    /// Lista técnicos.
+    /// </summary>
     [HttpGet]
     [ProducesResponseType<Result<IEnumerable<TecnicoListDto>>>(200)]
     [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
@@ -31,6 +34,9 @@ public class TecnicoController : ControllerBase
     }
 
     // GET BY ID
+    /// <summary>
+    /// Obtiene el detalle de un técnico por su identificador.
+    /// </summary>
     [HttpGet("{id:int}", Name = "GetTecnicoById")]
     [ProducesResponseType<Result<TecnicoDetailDto>>(200)]
     [ProducesResponseType<Result<object>>(404)]
@@ -42,6 +48,9 @@ public class TecnicoController : ControllerBase
     }
 
     // POST
+    /// <summary>
+    /// Registra técnicos.
+    /// </summary>
     [HttpPost]
     [ProducesResponseType<Result<TecnicoDetailDto>>(201)]
     [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
@@ -61,6 +70,9 @@ public class TecnicoController : ControllerBase
     }
 
     // PUT
+    /// <summary>
+    /// Actualiza técnicos.
+    /// </summary>
     [HttpPut("{id:int}")]
     [ProducesResponseType<Result<TecnicoDetailDto>>(200)]
     [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
@@ -75,6 +87,9 @@ public class TecnicoController : ControllerBase
     }
 
     // DELETE
+    /// <summary>
+    /// Elimina técnicos.
+    /// </summary>
     [HttpDelete("{id:int}")]
     [ProducesResponseType<Result<int>>(200)]
     [ProducesResponseType<Result<object>>(404)]
@@ -87,6 +102,9 @@ public class TecnicoController : ControllerBase
     }
 
     // ASOCIAR ESPECIALIDAD
+    /// <summary>
+    /// Asocia una especialidad al técnico con nivel y fecha de certificación.
+    /// </summary>
     [HttpPost("{id:int}/especialidades")]
     [ProducesResponseType<Result<TecnicoDetailDto>>(200)]
     [ProducesResponseType<Result<Dictionary<string, string[]>>>(400)]
@@ -102,6 +120,9 @@ public class TecnicoController : ControllerBase
     }
 
     // DESASOCIAR ESPECIALIDAD
+    /// <summary>
+    /// Desasocia una especialidad del técnico.
+    /// </summary>
     [HttpDelete("{id:int}/especialidades/{idEspecialidad:int}")]
     [ProducesResponseType<Result<TecnicoDetailDto>>(200)]
     [ProducesResponseType<Result<object>>(404)]

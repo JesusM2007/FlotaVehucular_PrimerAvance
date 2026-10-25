@@ -7,7 +7,7 @@ namespace FlotaVehicular.Infrastructure.Interfaces
 {
     public interface IOrdenMantenimientoRepository
     {
-        Task<List<OrdenMantenimiento>> GetAllAsync();
+        Task<List<OrdenMantenimiento>> GetAllAsync(int? idVehiculo = null);
 
         Task<OrdenMantenimiento?> GetByIdAsync(int id);
 

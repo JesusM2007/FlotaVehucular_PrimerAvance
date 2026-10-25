@@ -24,9 +24,9 @@ public class OrdenMantenimientoService : IOrdenMantenimientoService
 
     // GET ALL
     public async Task<Result<IEnumerable<OrdenMantenimientoListDto>>>
-        GetAllAsync()
+        GetAllAsync(int? idVehiculo = null)
     {
-        var ordenes = await _repository.GetAllAsync();
+        var ordenes = await _repository.GetAllAsync(idVehiculo);
 
         var data = _mapper.Map<
             IEnumerable<OrdenMantenimientoListDto>>(ordenes);
